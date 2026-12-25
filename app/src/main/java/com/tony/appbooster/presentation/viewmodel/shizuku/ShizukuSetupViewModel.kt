@@ -3,6 +3,7 @@ package com.tony.appbooster.presentation.viewmodel.shizuku
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tony.appbooster.domain.model.shizuku.ShizukuState
 import com.tony.appbooster.domain.usecase.shizuku.ObserveShizukuStateUseCase
 import com.tony.appbooster.domain.usecase.shizuku.OpenShizukuAppUseCase
 import com.tony.appbooster.domain.usecase.shizuku.OpenShizukuInstallPageUseCase
@@ -22,8 +23,8 @@ import javax.inject.Inject
  * ViewModel for the Shizuku setup flow.
  *
  * Manages the state of Shizuku authorization and guides the user through
- * the setup process. The screen derives the visual step directly from [com.tony.appbooster.domain.model.shizuku.ShizukuState]
- * so the ViewModel keeps only one source of truth.
+ * the setup process. The visual step is derived from [ShizukuState] in
+ * [ShizukuSetupUiModel], so there is only one source of truth.
  */
 @HiltViewModel
 class ShizukuSetupViewModel @Inject constructor(
@@ -47,10 +48,7 @@ class ShizukuSetupViewModel @Inject constructor(
             .onEach { shizukuState ->
                 Log.d(TAG, "Shizuku state changed: $shizukuState")
                 _uiState.update { current ->
-                    current.copy(
-                        shizukuState = shizukuState,
-                        isCheckingState = false
-                    )
+                    current.copy(isCheckingState = false).withState(shizukuState)
                 }
             }
             .launchIn(viewModelScope)
@@ -65,10 +63,19 @@ class ShizukuSetupViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isCheckingState = true) }
             refreshShizukuState()
-            // Always reset checking state after refresh completes
-            _uiState.update { it.copy(isCheckingState = false) }
+            // Read the flow directly: its collector may not have run yet for this refresh.
+            _uiState.update {
+                it.copy(isCheckingState = false, isFirstCheckDone = true)
+                    .withState(observeShizukuState().value)
+            }
         }
     }
+
+    /** Stores [state] and remembers whether the user has been shown a setup step. */
+    private fun ShizukuSetupUiModel.withState(state: ShizukuState) = copy(
+        shizukuState = state,
+        hasShownSetup = hasShownSetup || (isFirstCheckDone && state != ShizukuState.Ready)
+    )
 
     /**
      * Opens the Shizuku download/install page.

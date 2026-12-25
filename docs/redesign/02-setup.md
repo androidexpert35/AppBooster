@@ -14,5 +14,12 @@ Riferimento: `reference/1-setup-home.png` (prime tre schermate).
 7. Eliminare i componenti rimasti senza usi.
 
 ## Fatto quando
-- [ ] `rtk gradlew :app:compileDebugKotlin` e `--tests "*ShizukuSetupViewModelTest"` verdi
-- [ ] Anteprime: tre passi scuro, uno chiaro, uno 390×600
+- [x] `rtk gradlew :app:compileDebugKotlin` e `--tests "*ShizukuSetupViewModelTest"` verdi
+- [x] Anteprime: tre passi scuro, uno chiaro, uno 390×600
+
+## Note di implementazione
+- **Stato**: fatto. Anteprime compilate ma non renderizzate; aspetto da verificare nel blocco 6.
+- Nessun componente comune modificato.
+- `ShizukuSetupUiModel` ha due campi in più (`isFirstCheckDone`, `hasShownSetup`): il flusso di stato emette un valore anche prima della fine del primo controllo.
+- L'errore usa la scena `SETUP_ALLOW` (il disegno non lo prevede); il motivo arriva in inglese dal client.
+- Per la review: le stringhe `shizuku_*` del vecchio setup in `strings.xml` (non mio) sono da controllare ed eliminare se senza usi.

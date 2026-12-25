@@ -7,6 +7,7 @@ import com.tony.appbooster.domain.usecase.shizuku.OpenShizukuAppUseCase
 import com.tony.appbooster.domain.usecase.shizuku.OpenShizukuInstallPageUseCase
 import com.tony.appbooster.domain.usecase.shizuku.RefreshShizukuStateUseCase
 import com.tony.appbooster.domain.usecase.shizuku.RequestShizukuPermissionUseCase
+import io.mockk.coEvery
 import io.mockk.coJustRun
 import io.mockk.coVerify
 import io.mockk.every
@@ -237,5 +238,46 @@ class ShizukuSetupViewModelTest {
         advanceUntilIdle()
 
         coVerify(atLeast = 2) { refreshShizukuState() }
+    }
+
+    // ── First check and completion ────────────────────────────────────────────
+
+    @Test
+    fun `given first check still running then step is CHECK_STATUS`() = runTest {
+        val vm = createViewModel()
+
+        assertFalse(vm.uiState.value.isFirstCheckDone)
+        assertEquals(ShizukuSetupStep.CHECK_STATUS, vm.uiState.value.step)
+    }
+
+    @Test
+    fun `given Ready at first check then completion has no delay`() = runTest {
+        shizukuStateFlow.value = ShizukuState.Ready
+        val vm = createViewModel()
+        advanceUntilIdle()
+
+        assertEquals(ShizukuSetupStep.READY, vm.uiState.value.step)
+        assertEquals(0L, vm.uiState.value.completionDelayMillis)
+    }
+
+    @Test
+    fun `given first check finds Ready over a stale state then completion has no delay`() = runTest {
+        coEvery { refreshShizukuState() } coAnswers { shizukuStateFlow.value = ShizukuState.Ready }
+        val vm = createViewModel()
+        advanceUntilIdle()
+
+        assertEquals(0L, vm.uiState.value.completionDelayMillis)
+    }
+
+    @Test
+    fun `given setup was shown when state becomes Ready then completion is delayed`() = runTest {
+        val vm = createViewModel()
+        advanceUntilIdle()
+        assertEquals(ShizukuSetupStep.START_SERVICE, vm.uiState.value.step)
+
+        shizukuStateFlow.value = ShizukuState.Ready
+        advanceUntilIdle()
+
+        assertEquals(800L, vm.uiState.value.completionDelayMillis)
     }
 }
