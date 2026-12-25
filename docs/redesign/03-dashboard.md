@@ -2,7 +2,7 @@
 
 Riferimenti: `reference/1-setup-home.png` (ultima), `reference/2-heat-run-done.png`.
 
-**File**: `presentation/screen/dashboard/**` (componenti vecchi da sostituire, tranne `OptimizationActivityFeed.kt` e `LogEntryStyle.kt`, che servono al blocco 4), sezione *dashboard* di `strings_redesign.xml`.
+**File**: `presentation/screen/dashboard/**` (componenti vecchi da sostituire, tranne `OptimizationActivityFeed.kt` e `LogEntryStyle.kt`, che servono al blocco 4), `strings_dashboard.xml`.
 
 Una sola `ExpressiveScreen`: la scena resta la stessa istanza e cambia fase, così il razzo parte davvero dalla home. Cambia solo il contenuto sotto (`AnimatedContent`).
 

@@ -2,7 +2,7 @@
 
 Riferimento: `reference/3-settings-light.png` (prime due).
 
-**File**: `presentation/screen/settings/**`, `presentation/screen/main/MainScreen.kt`, `presentation/navigation/Screen.kt`, `presentation/viewmodel/settings/**` (solo se manca qualcosa), sezione *settings* di `strings_redesign.xml`.
+**File**: `presentation/screen/settings/**`, `presentation/screen/main/MainScreen.kt`, `presentation/navigation/Screen.kt`, `presentation/viewmodel/settings/**` (solo se manca qualcosa), `strings_settings.xml`.
 
 ## Passi
 1. `MainScreen`: `NavHost` interno Dashboard → Settings → Activity log, senza barra in basso, rail o drawer. Transizione laterale 350 ms. `DashboardScreen` riceve `onOpenSettings`.

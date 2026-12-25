@@ -10,9 +10,9 @@ Punto di partenza per chiunque (persona o agente) riprenda il lavoro. **Leggi pr
 
 | # | Blocco | File | Dipende da | Chi implementa | Stato |
 |---|---|---|---|---|---|
-| 0 | Fondamenta: tema, font, scala, componenti, scena | [00-foundations.md](00-foundations.md) | – | T1 | ⬜ |
+| 0 | Fondamenta: tema, font, scala, componenti, scena | [00-foundations.md](00-foundations.md) | – | T1 | ✅ |
 | 1 | Logica: calore, tempo rimasto, preferenze, notifica finale | [01-logic.md](01-logic.md) | – | T1 (codice a rischio) | ⬜ |
-| 2 | Setup iniziale | [02-setup.md](02-setup.md) | 0 | T2 | ⬜ |
+| 2 | Setup iniziale | [02-setup.md](02-setup.md) | 0 | T2 | ✅ |
 | 3 | Home, avviso calore, ottimizzazione, pausa, fine | [03-dashboard.md](03-dashboard.md) | 0, 1 | T2 | ⬜ |
 | 4 | Impostazioni, registro attività, navigazione | [04-settings.md](04-settings.md) | 0, 1 | T2 | ⬜ |
 | 5 | Review del diff finale | [05-review.md](05-review.md) | 2, 3, 4 | T1, una sola volta | ⬜ |
@@ -28,7 +28,7 @@ Stati: ⬜ da fare · 🟨 in corso · ✅ fatto. Chi chiude un blocco aggiorna 
 4. **Niente barra in basso**: impostazioni dall'icona in alto a destra.
 5. **Registro attività**: non è nel design, ma toglierlo sarebbe una perdita; diventa una riga in Impostazioni › About.
 6. **Pausa per il caldo** solo su Android 10+ (API 29). Sotto, le voci legate alla pausa e alla temperatura non si mostrano; l'avviso resta.
-7. **Testi nuovi** in `values/strings_redesign.xml` e `values-it/strings_redesign.xml`, per non creare conflitti con il bugfix in corso su `strings.xml`.
+7. **Testi nuovi** in file separati per blocco (`strings_setup.xml`, `strings_dashboard.xml`, `strings_settings.xml`, in `values/` e `values-it/`), per non creare conflitti con il bugfix in corso su `strings.xml`.
 
 ## Chi fa cosa (qualità senza sprecare token)
 

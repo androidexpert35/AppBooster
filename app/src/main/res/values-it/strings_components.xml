@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scene_rocket_cd">Android a bordo di un razzo</string>
+    <string name="action_back_cd">Indietro</string>
+    <string name="action_open_settings_cd">Impostazioni</string>
+</resources>

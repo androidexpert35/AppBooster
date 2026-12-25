@@ -2,7 +2,7 @@
 
 Riferimento: `reference/1-setup-home.png` (prime tre schermate).
 
-**File**: `presentation/screen/shizuku/ShizukuSetupScreen.kt`, `presentation/screen/shizuku/components/*` (da sostituire), `presentation/viewmodel/shizuku/*`, sezione *setup* di `strings_redesign.xml`.
+**File**: `presentation/screen/shizuku/ShizukuSetupScreen.kt`, `presentation/screen/shizuku/components/*` (da sostituire), `presentation/viewmodel/shizuku/*`, `strings_setup.xml`.
 
 ## Passi
 1. `ExpressiveScreen` con `ScreenHeader`: a destra l'icona di aggiornamento (chiama `refreshState`), non le impostazioni, che prima del setup non servono.

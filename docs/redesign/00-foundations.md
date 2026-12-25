@@ -33,5 +33,5 @@ Vedi la KDoc di ogni funzione: `ExpressiveScreen`, `ScreenHeader`, `RoundIconBut
 Tutte lette in fase di disegno (nessuna ricomposizione per fotogramma) e ferme quando le animazioni di sistema sono disattivate.
 
 ## Fatto quando
-- [ ] Compila, con anteprime scuro/chiaro della scena in ogni fase
-- [ ] Test unitari della scala: 320, 360, 390, 411, 600 dp e testo 1,0 / 1,15 / 1,3 / 2,0
+- [x] Compila, con anteprime scuro/chiaro della scena in ogni fase
+- [x] Test unitari della scala: 320, 360, 390, 411, 600 dp e testo 1,0 / 1,15 / 1,3 / 2,0
