@@ -48,6 +48,14 @@ class ShizukuShellClientImpl @Inject constructor(
     private var shellService: IShellService? = null
     private val serviceMutex = Mutex()
 
+    /** Set after a bind timeout so that following commands do not each wait the full time. */
+    @Volatile
+    private var lastBindTimedOut = false
+
+    /** Cause of the last failed bind request, reported to the user. */
+    @Volatile
+    private var lastBindError: String? = null
+
     private val userServiceArgs = Shizuku.UserServiceArgs(
         ComponentName(BuildConfig.APPLICATION_ID, ShellService::class.java.name)
     )
@@ -60,6 +68,7 @@ class ShizukuShellClientImpl @Inject constructor(
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             Log.d(TAG, "ShellService connected")
             shellService = IShellService.Stub.asInterface(service)
+            lastBindTimedOut = false
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -182,11 +191,13 @@ class ShizukuShellClientImpl @Inject constructor(
     }
 
     private fun bindShellService() {
+        lastBindError = null
         try {
             Shizuku.bindUserService(userServiceArgs, userServiceConnection)
             Log.d(TAG, "Binding ShellService...")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to bind ShellService", e)
+            lastBindError = e.message ?: e.javaClass.simpleName
         }
     }
 
@@ -256,7 +267,7 @@ class ShizukuShellClientImpl @Inject constructor(
      * @param timeoutMs Maximum time to wait in milliseconds.
      * @return true if service is connected, false on timeout.
      */
-    private suspend fun waitForServiceConnection(timeoutMs: Long = 2000): Boolean {
+    private suspend fun waitForServiceConnection(timeoutMs: Long): Boolean {
         val startTime = System.currentTimeMillis()
         while (shellService == null && (System.currentTimeMillis() - startTime) < timeoutMs) {
             delay(50)
@@ -272,8 +283,12 @@ class ShizukuShellClientImpl @Inject constructor(
         // If service is null (e.g. fresh start or race condition), try to bind and wait.
         if (shellService == null) {
             bindShellService()
-            val connected = waitForServiceConnection()
+            val connected = lastBindError == null && waitForServiceConnection(
+                if (lastBindTimedOut) SERVICE_REBIND_TIMEOUT_MS else SERVICE_BIND_TIMEOUT_MS
+            )
             if (!connected) {
+                val bindError = lastBindError
+                lastBindTimedOut = true
                 // Double-check permission status if binding fails
                 updateState()
                 if (!isReady()) {
@@ -282,7 +297,8 @@ class ShizukuShellClientImpl @Inject constructor(
                 return@withContext ShellResult(
                     exitCode = -1,
                     output = "",
-                    error = "Shizuku service binding timed out. Please ensure Shizuku is running and permission is granted."
+                    error = bindError?.let { "Shizuku service binding failed: $it" }
+                        ?: "Shizuku service binding timed out. Please ensure Shizuku is running and permission is granted."
                 )
             }
         }
@@ -373,6 +389,10 @@ class ShizukuShellClientImpl @Inject constructor(
         private const val TAG = "ShizukuShellClient"
         private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
         private const val PERMISSION_REQUEST_CODE = 1001
+
+        /** Shizuku starts a new process for the service, which can take seconds on slow devices. */
+        private const val SERVICE_BIND_TIMEOUT_MS = 10_000L
+        private const val SERVICE_REBIND_TIMEOUT_MS = 2_000L
     }
 }
 

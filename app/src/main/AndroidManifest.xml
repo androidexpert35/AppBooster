@@ -23,6 +23,11 @@
     -->
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
+        <!-- Launchable apps: icons/labels in the UI and fallback when `pm list packages` fails. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application

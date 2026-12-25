@@ -14,6 +14,9 @@ import com.tony.appbooster.domain.model.common.ResourceError
 import com.tony.appbooster.domain.model.settings.AppOptimizationType
 import com.tony.appbooster.domain.repository.AdbConnectionState
 import com.tony.appbooster.domain.repository.AdbRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.atomic.AtomicBoolean
@@ -58,6 +61,9 @@ class AdbRepositoryImpl @Inject constructor(
     private val optimizationCancelRequested = AtomicBoolean(false)
     private val analysisCancelRequested = AtomicBoolean(false)
 
+    /** Packages covered by the current analysis; a different installed set invalidates it. */
+    private var analyzedPackages: Set<String> = emptySet()
+
     // ─────────────────────────────────────────────────────────────────────────────
     // Connection
     // ─────────────────────────────────────────────────────────────────────────────
@@ -74,9 +80,11 @@ class AdbRepositoryImpl @Inject constructor(
         val command = "echo connected"
         logger.addLog("> $command")
 
-        val healthOutput = shellDataSource.executeCommand(command)
-            .getOrThrow()
-            .trim()
+        val health = shellDataSource.executeCommandDetailed(command).getOrThrow()
+        val healthOutput = health.stdout.trim()
+        check(health.isSuccess && healthOutput == "connected") {
+            health.stderr.ifBlank { "Shizuku shell did not respond (exit ${health.exitCode})." }
+        }
 
         logger.addLog("Shell response: $healthOutput")
         _connectionState.value = AdbConnectionState.Connected
@@ -84,10 +92,15 @@ class AdbRepositoryImpl @Inject constructor(
     }.fold(
         onSuccess = { Resource.Success(Unit) },
         onFailure = { throwable ->
+            if (throwable is CancellationException) {
+                _connectionState.value = AdbConnectionState.Disconnected
+                throw throwable
+            }
             _connectionState.value = AdbConnectionState.Error(
                 message = throwable.message ?: "Failed to validate Shizuku connection."
             )
             logger.addLog("Error: ${throwable.message}")
+            logger.addLogEntry(LogEntryType.ERROR, "Shizuku", detail = throwable.message)
             Resource.Error(
                 ResourceError.LogicError(
                     errorMessage = throwable.message
@@ -181,11 +194,6 @@ class AdbRepositoryImpl @Inject constructor(
                 detail = "Mode: $compileMode$forceLabel")
 
             val allPackages = packageQuery.queryInstalledPackages()
-            if (allPackages.isEmpty()) {
-                logger.addLog("No packages found for optimization.")
-                logger.addLogEntry(LogEntryType.INFO, messageKey = LogMessageKey.NO_PACKAGES_FOUND)
-                return@runCatching
-            }
             logger.addLog("Found ${allPackages.size} installed packages.")
 
             val packagesToOptimize: List<String>
@@ -223,15 +231,19 @@ class AdbRepositoryImpl @Inject constructor(
 
             logOptimizationStart(total, skippedCount, compileMode)
 
-            compilePackages(packagesToOptimize, compileMode, total)
+            val failedPackages = compilePackages(packagesToOptimize, compileMode, total)
 
             // Guard: never overwrite a cancellation with "Completed"
             if (wasCancelled()) return@runCatching
 
-            finaliseCompletion(allPackages.size, total, skippedCount, mode)
+            check(failedPackages.size < total) { "No app could be compiled. See the log for details." }
+            analyzedPackages = allPackages.toSet()
+            finaliseCompletion(allPackages.size, total - failedPackages.size, skippedCount, failedPackages, mode)
         }.fold(
             onSuccess = { Resource.Success(Unit) },
             onFailure = { throwable ->
+                // The worker handles its own cancellation and marks the run as cancelled.
+                if (throwable is CancellationException) throw throwable
                 logger.addLog("Optimization failed: ${throwable.message}")
                 logger.addLogEntry(LogEntryType.ERROR, messageKey = LogMessageKey.OPTIMIZATION_FAILED, detail = throwable.message)
                 _optimizationProgress.value = _optimizationProgress.value.copy(isRunning = false)
@@ -270,10 +282,6 @@ class AdbRepositoryImpl @Inject constructor(
         logger.addLogEntry(LogEntryType.START, messageKey = LogMessageKey.STARTING_ANALYSIS)
 
         val allPackages = packageQuery.queryInstalledPackages()
-        if (allPackages.isEmpty()) {
-            logger.addLogEntry(LogEntryType.INFO, messageKey = LogMessageKey.NO_PACKAGES_FOUND)
-            return@runCatching emptyAnalysisResult(mode)
-        }
 
         logger.addLogEntry(LogEntryType.ANALYZING, messageKey = LogMessageKey.FOUND_APPS,
             detail = "${allPackages.size} apps")
@@ -282,6 +290,10 @@ class AdbRepositoryImpl @Inject constructor(
     }.fold(
         onSuccess = { Resource.Success(it) },
         onFailure = { throwable ->
+            if (throwable is CancellationException && !currentCoroutineContext().isActive) {
+                cancelAnalysis()
+                throw throwable
+            }
             _optimizationAnalysis.value = _optimizationAnalysis.value.copy(isScanning = false)
             logger.addLogEntry(LogEntryType.ERROR, messageKey = LogMessageKey.ANALYSIS_FAILED, detail = throwable.message)
             Resource.Error(
@@ -318,6 +330,7 @@ class AdbRepositoryImpl @Inject constructor(
     /** Resets cancellation flags, log entries, and per-run caches. */
     private fun resetForNewRun() {
         optimizationCancelRequested.set(false)
+        _optimizationProgress.value = OptimizationProgress()
         logger.clearLogEntries()
         compilationResolver.resetCaches()
     }
@@ -335,7 +348,8 @@ class AdbRepositoryImpl @Inject constructor(
         val existing = _optimizationAnalysis.value
         val analysisIsValid = existing.lastScanTimeMs != null &&
             existing.totalAppsScanned > 0 &&
-            existing.mode == mode
+            existing.mode == mode &&
+            analyzedPackages == allPackages.toSet()
 
         if (analysisIsValid) {
             logger.addLog("Using existing analysis from this session")
@@ -396,14 +410,18 @@ class AdbRepositoryImpl @Inject constructor(
     /**
      * Iterates over [packages] and compiles each one, checking for
      * cancellation between iterations.
+     *
+     * @return Packages whose compilation failed.
+     * @throws IllegalStateException when the shell service becomes unreachable.
      */
     private suspend fun compilePackages(
         packages: List<String>,
         compileMode: String,
         total: Int
-    ) {
+    ): List<String> {
+        val failedPackages = mutableListOf<String>()
         packages.forEachIndexed { index, packageName ->
-            if (checkCancelled(index)) return
+            if (checkCancelled(index)) return failedPackages
 
             _optimizationProgress.value = _optimizationProgress.value.copy(
                 currentAppPackage = packageName
@@ -413,7 +431,17 @@ class AdbRepositoryImpl @Inject constructor(
             val command = "cmd package compile -m $compileMode -f $packageName"
             logger.addLog("> $command")
 
-            shellDataSource.executeCommand(command).fold(
+            val shellResult = shellDataSource.executeCommandDetailed(command)
+            shellResult.getOrNull()?.let { result ->
+                check(result.exitCode >= 0) { result.stderr.ifBlank { "Shell unavailable" } }
+            }
+            shellResult.mapCatching { result ->
+                // Some Android versions print "Failure" while still exiting with 0.
+                check(result.isSuccess && !result.stdout.trim().startsWith("Failure")) {
+                    result.stderr.ifBlank { result.stdout }.ifBlank { "Exit code ${result.exitCode}" }
+                }
+                result.stdout
+            }.fold(
                 onSuccess = { output ->
                     logger.addLog("Success: optimized $packageName")
                     logger.addLogEntry(LogEntryType.SUCCESS, messageKey = LogMessageKey.OPTIMIZED, packageName = packageName)
@@ -424,13 +452,14 @@ class AdbRepositoryImpl @Inject constructor(
                     }
                 },
                 onFailure = { throwable ->
+                    failedPackages.add(packageName)
                     logger.addLog("Failure: $packageName - ${throwable.message}")
                     logger.addLogEntry(LogEntryType.ERROR, messageKey = LogMessageKey.OPTIMIZATION_FAILED_APP,
                         packageName = packageName, detail = throwable.message)
                 }
             )
 
-            if (checkCancelled(index + 1)) return
+            if (checkCancelled(index + 1)) return failedPackages
 
             val newCount = index + 1
             _optimizationProgress.value = _optimizationProgress.value.copy(
@@ -438,6 +467,7 @@ class AdbRepositoryImpl @Inject constructor(
                 progress = newCount.toFloat() / total.toFloat()
             )
         }
+        return failedPackages
     }
 
     /** Returns true (and updates state) if cancellation was requested. */
@@ -467,6 +497,7 @@ class AdbRepositoryImpl @Inject constructor(
         totalInstalled: Int,
         optimisedCount: Int,
         skippedCount: Int,
+        failedPackages: List<String>,
         mode: AppOptimizationType
     ) {
         logger.addLog("✓ Optimization complete! $optimisedCount apps optimized.")
@@ -477,7 +508,8 @@ class AdbRepositoryImpl @Inject constructor(
         _optimizationAnalysis.value = OptimizationAnalysis(
             totalAppsScanned = totalInstalled,
             // freshly compiled this run + apps that were already optimal (skipped)
-            appsNeedingOptimization = 0,
+            appsNeedingOptimization = failedPackages.size,
+            packagesNeedingOptimization = failedPackages,
             appsAlreadyOptimized = optimisedCount + skippedCount,
             appsWithNoProfile = prevAnalysis.appsWithNoProfile,
             isScanning = false,
@@ -491,17 +523,6 @@ class AdbRepositoryImpl @Inject constructor(
             currentAppPackage = "",
             progress = 1f
         )
-    }
-
-    /** Builds an empty analysis result for when no packages are found. */
-    private fun emptyAnalysisResult(mode: AppOptimizationType): OptimizationAnalysis {
-        val result = OptimizationAnalysis(
-            isScanning = false,
-            lastScanTimeMs = System.currentTimeMillis(),
-            mode = mode
-        )
-        _optimizationAnalysis.value = result
-        return result
     }
 
     /**
@@ -577,6 +598,7 @@ class AdbRepositoryImpl @Inject constructor(
             mode = mode
         )
         _optimizationAnalysis.value = result
+        analyzedPackages = packages.toSet()
 
         val noProfileSuffix = if (noProfile > 0) ", $noProfile no profile" else ""
         logger.addLogEntry(LogEntryType.COMPLETE, messageKey = LogMessageKey.ANALYSIS_COMPLETE,
