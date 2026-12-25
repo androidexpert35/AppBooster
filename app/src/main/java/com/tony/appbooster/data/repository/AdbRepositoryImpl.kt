@@ -1,6 +1,7 @@
 package com.tony.appbooster.data.repository
 
 import com.tony.appbooster.data.util.CompilationInfoResolver
+import com.tony.appbooster.data.util.CoolingGate
 import com.tony.appbooster.data.util.OptimizationLogger
 import com.tony.appbooster.data.util.PackageListQueryService
 import com.tony.appbooster.domain.client.AdbShellDataSource
@@ -19,6 +20,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
@@ -36,13 +39,15 @@ import javax.inject.Inject
  * @property logger Shared structured logger for diagnostic output.
  * @property packageQuery Service for querying installed packages.
  * @property compilationResolver Service for resolving per-package compilation status.
+ * @property coolingGate Pauses the run between two apps while the phone is hot.
  * @constructor Creates the repository with all required collaborators.
  */
 class AdbRepositoryImpl @Inject constructor(
     private val shellDataSource: AdbShellDataSource,
     private val logger: OptimizationLogger,
     private val packageQuery: PackageListQueryService,
-    private val compilationResolver: CompilationInfoResolver
+    private val compilationResolver: CompilationInfoResolver,
+    private val coolingGate: CoolingGate
 ) : AdbRepository {
 
     private val _connectionState =
@@ -129,15 +134,8 @@ class AdbRepositoryImpl @Inject constructor(
             return@runCatching
         }
 
-        val current = _optimizationProgress.value
-        _optimizationProgress.value = current.copy(
-            isRunning = false,
-            result = OptimizationResult.Canceled,
-            currentAppPackage = "",
-            progress = current.progress.coerceIn(0f, 1f)
-        )
-
         optimizationCancelRequested.set(true)
+        _optimizationProgress.update { it.ended(OptimizationResult.Canceled) }
         logger.addLog("⏹ Cancelling optimization...")
         logger.addLogEntry(LogEntryType.CANCELLED, messageKey = LogMessageKey.OPTIMIZATION_CANCELLED)
     }.fold(
@@ -218,12 +216,10 @@ class AdbRepositoryImpl @Inject constructor(
             }
 
             val total = packagesToOptimize.size
-            val runId = System.currentTimeMillis()
 
             _optimizationProgress.value = OptimizationProgress(
-                runId = runId,
+                runId = _optimizationProgress.value.runId,
                 isRunning = true,
-                result = OptimizationResult.None,
                 totalCount = total,
                 skippedCount = skippedCount,
                 progress = 0f
@@ -246,7 +242,10 @@ class AdbRepositoryImpl @Inject constructor(
                 if (throwable is CancellationException) throw throwable
                 logger.addLog("Optimization failed: ${throwable.message}")
                 logger.addLogEntry(LogEntryType.ERROR, messageKey = LogMessageKey.OPTIMIZATION_FAILED, detail = throwable.message)
-                _optimizationProgress.value = _optimizationProgress.value.copy(isRunning = false)
+                _optimizationProgress.update {
+                    if (it.result is OptimizationResult.Canceled) it
+                    else it.ended(OptimizationResult.Failed(throwable.message))
+                }
                 Resource.Error(
                     ResourceError.LogicError(
                         errorMessage = "Optimization failed: ${throwable.message}",
@@ -278,7 +277,8 @@ class AdbRepositoryImpl @Inject constructor(
         logger.clearLogEntries()
         compilationResolver.resetCaches()
 
-        _optimizationAnalysis.value = _optimizationAnalysis.value.copy(isScanning = true)
+        // Start clean: a cancelled scan must not mix partial counts with an older result.
+        _optimizationAnalysis.value = OptimizationAnalysis(isScanning = true, mode = mode)
         logger.addLogEntry(LogEntryType.START, messageKey = LogMessageKey.STARTING_ANALYSIS)
 
         val allPackages = packageQuery.queryInstalledPackages()
@@ -330,7 +330,7 @@ class AdbRepositoryImpl @Inject constructor(
     /** Resets cancellation flags, log entries, and per-run caches. */
     private fun resetForNewRun() {
         optimizationCancelRequested.set(false)
-        _optimizationProgress.value = OptimizationProgress()
+        _optimizationProgress.value = OptimizationProgress(runId = System.currentTimeMillis())
         logger.clearLogEntries()
         compilationResolver.resetCaches()
     }
@@ -390,8 +390,7 @@ class AdbRepositoryImpl @Inject constructor(
             detail = "$skippedCount apps")
 
         _optimizationProgress.value = OptimizationProgress(
-            runId = System.currentTimeMillis(),
-            isRunning = false,
+            runId = _optimizationProgress.value.runId,
             result = OptimizationResult.Completed,
             skippedCount = skippedCount,
             progress = 1f
@@ -422,10 +421,14 @@ class AdbRepositoryImpl @Inject constructor(
         val failedPackages = mutableListOf<String>()
         packages.forEachIndexed { index, packageName ->
             if (checkCancelled(index)) return failedPackages
+            coolingGate.awaitCool(stopRequested = _optimizationProgress.map { !it.isRunning }) {
+                logger.addLog("Phone is hot: waiting for it to cool down.")
+                _optimizationProgress.update { if (it.isRunning) it.copy(isCoolingDown = true) else it }
+            }
+            if (checkCancelled(index)) return failedPackages
 
-            _optimizationProgress.value = _optimizationProgress.value.copy(
-                currentAppPackage = packageName
-            )
+            _optimizationProgress.update { it.copy(currentAppPackage = packageName, isCoolingDown = false) }
+            val startedAt = System.nanoTime()
             logger.addLogEntry(LogEntryType.OPTIMIZING, messageKey = LogMessageKey.OPTIMIZING_APP, packageName = packageName)
 
             val command = "cmd package compile -m $compileMode -f $packageName"
@@ -446,6 +449,7 @@ class AdbRepositoryImpl @Inject constructor(
                     logger.addLog("Success: optimized $packageName")
                     logger.addLogEntry(LogEntryType.SUCCESS, messageKey = LogMessageKey.OPTIMIZED, packageName = packageName)
                     compilationResolver.markOptimized(packageName)
+                    removeFromAnalysis(packageName)
                     val trimmed = output.trim()
                     if (trimmed.isNotBlank() && !trimmed.equals("Success", ignoreCase = true)) {
                         logger.addLog(trimmed)
@@ -462,13 +466,32 @@ class AdbRepositoryImpl @Inject constructor(
             if (checkCancelled(index + 1)) return failedPackages
 
             val newCount = index + 1
-            _optimizationProgress.value = _optimizationProgress.value.copy(
-                processedCount = newCount,
-                progress = newCount.toFloat() / total.toFloat()
-            )
+            val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
+            _optimizationProgress.update {
+                it.copy(
+                    processedCount = newCount,
+                    failedCount = failedPackages.size,
+                    activeDurationMs = it.activeDurationMs + elapsedMs,
+                    progress = newCount.toFloat() / total.toFloat()
+                )
+            }
         }
         return failedPackages
     }
+
+    /** Keeps the analysis in step with the run, so a stopped run can continue where it left off. */
+    private fun removeFromAnalysis(packageName: String) = _optimizationAnalysis.update { analysis ->
+        if (packageName !in analysis.packagesNeedingOptimization) return@update analysis
+        val remaining = analysis.packagesNeedingOptimization - packageName
+        analysis.copy(
+            packagesNeedingOptimization = remaining,
+            appsNeedingOptimization = remaining.size,
+            appsAlreadyOptimized = analysis.appsAlreadyOptimized + 1
+        )
+    }
+
+    private fun OptimizationProgress.ended(result: OptimizationResult) =
+        copy(isRunning = false, isCoolingDown = false, result = result, currentAppPackage = "")
 
     /** Returns true (and updates state) if cancellation was requested. */
     private fun checkCancelled(completedCount: Int): Boolean {
@@ -479,11 +502,7 @@ class AdbRepositoryImpl @Inject constructor(
         logger.addLog("⏹ Optimization cancelled.")
         logger.addLogEntry(LogEntryType.CANCELLED, messageKey = LogMessageKey.OPTIMIZATION_CANCELLED,
             detail = "$completedCount apps")
-        _optimizationProgress.value = _optimizationProgress.value.copy(
-            isRunning = false,
-            result = OptimizationResult.Canceled,
-            currentAppPackage = ""
-        )
+        _optimizationProgress.update { it.ended(OptimizationResult.Canceled) }
         return true
     }
 
@@ -504,25 +523,25 @@ class AdbRepositoryImpl @Inject constructor(
         logger.addLogEntry(LogEntryType.COMPLETE, messageKey = LogMessageKey.OPTIMIZATION_COMPLETE,
             detail = "$optimisedCount apps")
 
-        val prevAnalysis = _optimizationAnalysis.value
+        // Skipped apps include the rarely used ones; a forced run skips none.
+        val noProfile = _optimizationAnalysis.value.appsWithNoProfile.coerceAtMost(skippedCount)
         _optimizationAnalysis.value = OptimizationAnalysis(
             totalAppsScanned = totalInstalled,
             // freshly compiled this run + apps that were already optimal (skipped)
             appsNeedingOptimization = failedPackages.size,
             packagesNeedingOptimization = failedPackages,
-            appsAlreadyOptimized = optimisedCount + skippedCount,
-            appsWithNoProfile = prevAnalysis.appsWithNoProfile,
+            appsAlreadyOptimized = optimisedCount + skippedCount - noProfile,
+            appsWithNoProfile = noProfile,
             isScanning = false,
             lastScanTimeMs = System.currentTimeMillis(),
             mode = mode
         )
 
-        _optimizationProgress.value = _optimizationProgress.value.copy(
-            isRunning = false,
-            result = OptimizationResult.Completed,
-            currentAppPackage = "",
-            progress = 1f
-        )
+        _optimizationProgress.update {
+            // A stop requested at the very last moment still counts as a stop.
+            if (it.result is OptimizationResult.Canceled) it
+            else it.ended(OptimizationResult.Completed).copy(progress = 1f)
+        }
     }
 
     /**

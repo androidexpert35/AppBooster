@@ -4,6 +4,10 @@ import com.tony.appbooster.presentation.navigation.interfaces.NavigationManager
 import com.tony.appbooster.domain.model.common.Resource
 import com.tony.appbooster.domain.model.common.ResourceError
 import com.tony.appbooster.domain.model.settings.AppOptimizationType
+import com.tony.appbooster.domain.model.settings.AppPreferences
+import com.tony.appbooster.domain.model.settings.PreferenceToggle
+import com.tony.appbooster.domain.model.thermal.ThermalLevel
+import com.tony.appbooster.domain.usecase.settings.SetPreferenceUseCase
 import com.tony.appbooster.domain.model.shizuku.ShizukuState
 import com.tony.appbooster.domain.usecase.appinfo.GetAppInfoUseCase
 import com.tony.appbooster.domain.usecase.settings.ObserveAppOptimizationTypeUseCase
@@ -46,6 +50,8 @@ class SettingsViewModelTest {
     private lateinit var setAppOptimizationTypeUseCase: SetAppOptimizationTypeUseCase
     private lateinit var getAppInfoUseCase: GetAppInfoUseCase
     private lateinit var observeShizukuStateUseCase: ObserveShizukuStateUseCase
+    private val setPreferenceUseCase: SetPreferenceUseCase = mockk()
+    private val thermalFlow = MutableStateFlow(ThermalLevel.UNAVAILABLE)
 
     @Before
     fun setUp() {
@@ -72,7 +78,10 @@ class SettingsViewModelTest {
         observeAppOptimizationTypeUseCase = observeAppOptimizationTypeUseCase,
         setAppOptimizationTypeUseCase = setAppOptimizationTypeUseCase,
         getAppInfoUseCase = getAppInfoUseCase,
-        observeShizukuStateUseCase = observeShizukuStateUseCase
+        observeShizukuStateUseCase = observeShizukuStateUseCase,
+        observePreferencesUseCase = mockk { every { this@mockk.invoke() } returns MutableStateFlow(AppPreferences(notifyWhenDone = false)) },
+        setPreferenceUseCase = setPreferenceUseCase,
+        observeThermalLevelUseCase = mockk { every { this@mockk.invoke() } returns thermalFlow }
     )
 
     // ── Optimization type observation ─────────────────────────────────────────
@@ -199,5 +208,20 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { setAppOptimizationTypeUseCase(AppOptimizationType.SPEED_PROFILE) }
+    }
+
+    @Test
+    fun `preferences are shown, saved and pausing depends on the thermometer`() = runTest {
+        coEvery { setPreferenceUseCase(any(), any()) } returns Resource.Success(Unit)
+        val vm = createViewModel()
+        advanceUntilIdle()
+        assertEquals(false, vm.uiState.value.data?.preferences?.notifyWhenDone)
+        assertEquals(false, vm.uiState.value.data?.canPauseWhenHot)
+
+        thermalFlow.value = ThermalLevel.NORMAL
+        vm.onEvent(SettingsUiEvent.OnPreferenceChanged(PreferenceToggle.PAUSE_WHEN_HOT, false))
+        advanceUntilIdle()
+        assertEquals(true, vm.uiState.value.data?.canPauseWhenHot)
+        coVerify(exactly = 1) { setPreferenceUseCase(PreferenceToggle.PAUSE_WHEN_HOT, false) }
     }
 }

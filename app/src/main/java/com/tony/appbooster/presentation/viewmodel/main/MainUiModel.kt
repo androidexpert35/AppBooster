@@ -4,6 +4,8 @@ import com.tony.appbooster.domain.model.common.OptimizationAnalysis
 import com.tony.appbooster.domain.model.common.OptimizationLogEntry
 import com.tony.appbooster.domain.model.common.OptimizationProgress
 import com.tony.appbooster.domain.model.settings.AppOptimizationType
+import com.tony.appbooster.domain.model.settings.AppPreferences
+import com.tony.appbooster.domain.model.thermal.ThermalLevel
 import com.tony.appbooster.domain.repository.AdbConnectionState
 
 /**
@@ -25,5 +27,9 @@ data class MainUiModel(
     val optimizationAnalysis: OptimizationAnalysis = OptimizationAnalysis(),
     val optimizationMode: AppOptimizationType = AppOptimizationType.SPEED_PROFILE,
     val isStartingOptimization: Boolean = false,
+    /** Current temperature; hide related controls when unavailable. */
+    val thermalLevel: ThermalLevel = ThermalLevel.UNAVAILABLE,
+    /** Heat and alert choices, with the date of the last run. */
+    val preferences: AppPreferences = AppPreferences(),
     val isCurrentResultDismissed: Boolean = false
 )

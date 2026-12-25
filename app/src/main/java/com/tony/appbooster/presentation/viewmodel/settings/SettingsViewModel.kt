@@ -6,6 +6,13 @@ import com.tony.appbooster.domain.model.common.Resource
 import com.tony.appbooster.domain.model.settings.AppOptimizationType
 import com.tony.appbooster.domain.usecase.appinfo.GetAppInfoUseCase
 import com.tony.appbooster.domain.usecase.settings.ObserveAppOptimizationTypeUseCase
+import com.tony.appbooster.domain.usecase.settings.ObservePreferencesUseCase
+import com.tony.appbooster.domain.usecase.settings.SetPreferenceUseCase
+import com.tony.appbooster.domain.usecase.thermal.ObserveThermalLevelUseCase
+import com.tony.appbooster.domain.model.thermal.ThermalLevel
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.tony.appbooster.domain.usecase.settings.SetAppOptimizationTypeUseCase
 import com.tony.appbooster.domain.usecase.shizuku.ObserveShizukuStateUseCase
 import com.tony.appbooster.presentation.screen.settings.model.AppInfo
@@ -34,7 +41,10 @@ class SettingsViewModel @Inject constructor(
     private val observeAppOptimizationTypeUseCase: ObserveAppOptimizationTypeUseCase,
     private val setAppOptimizationTypeUseCase: SetAppOptimizationTypeUseCase,
     private val getAppInfoUseCase: GetAppInfoUseCase,
-    private val observeShizukuStateUseCase: ObserveShizukuStateUseCase
+    private val observeShizukuStateUseCase: ObserveShizukuStateUseCase,
+    private val observePreferencesUseCase: ObservePreferencesUseCase,
+    private val setPreferenceUseCase: SetPreferenceUseCase,
+    private val observeThermalLevelUseCase: ObserveThermalLevelUseCase
 ) : BaseViewModel<SettingsUiState, SettingsUiEvent, SettingsUiEffect>(navigationManager) {
 
     override val LOG_TAG: String = "SettingsViewModel"
@@ -42,6 +52,7 @@ class SettingsViewModel @Inject constructor(
     init {
         observeOptimizationType()
         observeShizukuState()
+        observePreferences()
         loadAppInfo()
     }
 
@@ -120,6 +131,10 @@ class SettingsViewModel @Inject constructor(
     override fun handleEvent(event: SettingsUiEvent) {
         when (event) {
             is SettingsUiEvent.OnOptimizationTypeSelected -> persistOptimizationType(event.type)
+            is SettingsUiEvent.OnPreferenceChanged -> executeAsync {
+                val result = setPreferenceUseCase(event.toggle, event.enabled)
+                if (result is Resource.Error) handleError(result)
+            }
         }
     }
 
@@ -158,5 +173,14 @@ class SettingsViewModel @Inject constructor(
      */
     private fun currentUiData(): SettingsUiState {
         return uiState.value.data ?: SettingsUiState()
+    }
+
+    private fun observePreferences() {
+        viewModelScope.launch(exceptionHandler) {
+            val canPause = observeThermalLevelUseCase().map { it != ThermalLevel.UNAVAILABLE }.distinctUntilChanged()
+            combine(observePreferencesUseCase(), canPause, ::Pair).collectLatest { (preferences, available) ->
+                updateUiData(currentUiData().copy(preferences = preferences, canPauseWhenHot = available))
+            }
+        }
     }
 }

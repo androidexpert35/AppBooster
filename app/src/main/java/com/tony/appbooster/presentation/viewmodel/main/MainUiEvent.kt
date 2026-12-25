@@ -1,5 +1,8 @@
 package com.tony.appbooster.presentation.viewmodel.main
 
+import com.tony.appbooster.domain.model.settings.AppOptimizationType
+import com.tony.appbooster.domain.model.settings.PreferenceToggle
+
 /**
  * User intents originating from the Dashboard/Main screen.
  *
@@ -46,4 +49,19 @@ sealed interface MainUiEvent {
      * Requests a pre-optimization analysis scan to determine which apps need optimization.
      */
     data object OnAnalyzeAppsClicked : MainUiEvent
+
+    /**
+     * Changes the optimization mode; the analysis is refreshed for it.
+     *
+     * @property type New mode.
+     */
+    data class OnModeSelected(val type: AppOptimizationType) : MainUiEvent
+
+    /**
+     * Turns a heat or alert preference on or off.
+     *
+     * @property toggle Preference to change.
+     * @property enabled New value.
+     */
+    data class OnPreferenceChanged(val toggle: PreferenceToggle, val enabled: Boolean) : MainUiEvent
 }

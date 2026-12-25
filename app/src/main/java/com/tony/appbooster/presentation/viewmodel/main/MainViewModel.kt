@@ -3,6 +3,7 @@ package com.tony.appbooster.presentation.viewmodel.main
 import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.tony.appbooster.R
+import com.tony.appbooster.domain.model.common.OptimizationResult
 import com.tony.appbooster.domain.model.common.Resource
 import com.tony.appbooster.domain.model.common.ResourceError
 import com.tony.appbooster.domain.model.settings.AppOptimizationType
@@ -17,16 +18,28 @@ import com.tony.appbooster.domain.usecase.optimization.ObserveOptimizationProgre
 import com.tony.appbooster.domain.usecase.optimization.StartOptimizationUseCase
 import com.tony.appbooster.domain.usecase.optimization.StopOptimizationUseCase
 import com.tony.appbooster.domain.usecase.settings.ObserveAppOptimizationTypeUseCase
+import com.tony.appbooster.domain.usecase.settings.ObservePreferencesUseCase
+import com.tony.appbooster.domain.usecase.settings.SetAppOptimizationTypeUseCase
+import com.tony.appbooster.domain.usecase.settings.SetPreferenceUseCase
+import com.tony.appbooster.domain.usecase.thermal.ObserveThermalLevelUseCase
 import com.tony.appbooster.presentation.error.ResourceErrorUiMapper
 import com.tony.appbooster.presentation.navigation.interfaces.NavigationManager
 import com.tony.appbooster.presentation.viewmodel.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
@@ -54,6 +67,10 @@ class MainViewModel @Inject constructor(
     private val startAnalysisUseCase: StartAnalysisUseCase,
     private val startOptimizationUseCase: StartOptimizationUseCase,
     private val dismissOptimizationResultUseCase: DismissOptimizationResultUseCase,
+    private val setAppOptimizationTypeUseCase: SetAppOptimizationTypeUseCase,
+    private val observePreferencesUseCase: ObservePreferencesUseCase,
+    private val setPreferenceUseCase: SetPreferenceUseCase,
+    private val observeThermalLevelUseCase: ObserveThermalLevelUseCase,
     @param:ApplicationContext private val appContext: Context,
     navigationManager: NavigationManager
 ) : BaseViewModel<MainUiModel, MainUiEvent, MainUiEffect>(navigationManager) {
@@ -61,10 +78,14 @@ class MainViewModel @Inject constructor(
     override val LOG_TAG: String = "MainViewModel"
 
     private val dismissedResultRunIds = MutableStateFlow<Set<Long>>(emptySet())
+
+    /** True from the tap on start until the run is really under way, or has failed to start. */
     private val isStartingOptimization = MutableStateFlow(false)
+    private var startJob: Job? = null
 
     init {
         observeRepository()
+        analyzeWhenNeeded()
     }
 
     /**
@@ -121,8 +142,9 @@ class MainViewModel @Inject constructor(
                         optimizationMode = optimizationMode,
                         isStartingOptimization = starting
                     )
-                }
-            ) { first, second ->
+                },
+                combine(observePreferencesUseCase(), observeThermalLevelUseCase(), ::Pair)
+            ) { first, second, (preferences, thermalLevel) ->
                 val (connectionState, logEntries, progress) = first
                 MainUiModel(
                     connectionState = connectionState,
@@ -131,6 +153,8 @@ class MainViewModel @Inject constructor(
                     optimizationAnalysis = second.analysis,
                     optimizationMode = second.optimizationMode,
                     isStartingOptimization = second.isStartingOptimization,
+                    thermalLevel = thermalLevel,
+                    preferences = preferences,
                     isCurrentResultDismissed = second.dismissedRunIds.contains(progress.runId)
                 )
             }.collect { model ->
@@ -141,15 +165,37 @@ class MainViewModel @Inject constructor(
 
     /**
      * Triggers a pre-optimization analysis scan to determine which apps need optimization.
-     * This is called automatically when the dashboard loads.
      */
     fun triggerAnalysis() {
         val mode = uiState.value.data?.optimizationMode ?: return
+        viewModelScope.launch(exceptionHandler) { analyze(mode) }
+    }
+
+    private suspend fun analyze(mode: AppOptimizationType) {
+        when (val result = startAnalysisUseCase(mode)) {
+            is Resource.Success -> Unit
+            is Resource.Error -> showErrorSnackbar(result.data)
+        }
+    }
+
+    /**
+     * Scans when the dashboard opens and whenever the chosen mode has no analysis yet. Never while
+     * a run is starting or under way: a mode changed meanwhile is analysed when the run ends.
+     */
+    private fun analyzeWhenNeeded() {
         viewModelScope.launch(exceptionHandler) {
-            when (val result = startAnalysisUseCase(mode)) {
-                is Resource.Success -> Unit
-                is Resource.Error -> showErrorSnackbar(result.data)
-            }
+            combine(
+                observeAppOptimizationTypeUseCase().filterIsInstance<Resource.Success<AppOptimizationType>>(),
+                observeOptimizationProgressUseCase().map { it.isRunning },
+                isStartingOptimization
+            ) { mode, running, starting -> mode.data.takeUnless { running || starting } }
+                .distinctUntilChanged()
+                .filterNotNull()
+                .collectLatest { mode ->
+                    val analysis = observeOptimizationAnalysisUseCase().first()
+                    val covered = analysis.mode == mode && (analysis.hasScanned || analysis.isScanning)
+                    if (!covered) analyze(mode)
+                }
         }
     }
 
@@ -166,6 +212,15 @@ class MainViewModel @Inject constructor(
             MainUiEvent.OnDismissOptimizationResultClicked -> onDismissOptimizationResultRequested()
             MainUiEvent.OnAnalyzeAppsClicked -> triggerAnalysis()
             MainUiEvent.OnStopAnalysisClicked -> onStopAnalysisRequested()
+            is MainUiEvent.OnModeSelected -> save { setAppOptimizationTypeUseCase(event.type) }
+            is MainUiEvent.OnPreferenceChanged -> save { setPreferenceUseCase(event.toggle, event.enabled) }
+        }
+    }
+
+    private fun save(write: suspend () -> Resource<Unit>) {
+        viewModelScope.launch(exceptionHandler) {
+            val result = write()
+            if (result is Resource.Error) showErrorSnackbar(result.data)
         }
     }
 
@@ -206,12 +261,19 @@ class MainViewModel @Inject constructor(
         }
 
         isStartingOptimization.value = true
+        val previousRunId = uiState.value.data?.optimizationProgress?.runId
 
         launchUiStateUpdate(
-            dataFetchBlock = { startOptimizationUseCase(optimizationMode, forceOptimize) },
+            dataFetchBlock = {
+                startOptimizationUseCase(optimizationMode, forceOptimize).also { result ->
+                    if (result is Resource.Success) awaitRunStart(previousRunId)
+                    else isStartingOptimization.value = false
+                }
+            },
             skipLoading = true,
             processSuccess = { uiState.value.data ?: MainUiModel() },
             updateUiAfterError = { uiError ->
+                isStartingOptimization.value = false
                 val domainError = uiError.type as? ResourceError
                 if (domainError != null) {
                     showErrorSnackbar(domainError)
@@ -219,14 +281,31 @@ class MainViewModel @Inject constructor(
                     emitEffect(MainUiEffect.ShowSnackbar(uiError.message))
                 }
                 uiState.value.data
-            },
-            invokeOnCompletion = {
-                isStartingOptimization.value = false
             }
         )
     }
 
+    /** Clears [isStartingOptimization] once the worker reports the new run, or gives up waiting. */
+    private fun awaitRunStart(previousRunId: Long?) {
+        startJob?.cancel()
+        startJob = viewModelScope.launch(exceptionHandler) {
+            try {
+                do {
+                    val started = withTimeoutOrNull(RUN_START_TIMEOUT_MS) {
+                        observeOptimizationProgressUseCase().first {
+                            it.runId != previousRunId && (it.isRunning || it.result != OptimizationResult.None)
+                        }
+                    }
+                    // The run may first need a full scan, which can take longer than the timeout.
+                } while (started == null && observeOptimizationAnalysisUseCase().first().isScanning)
+            } finally {
+                isStartingOptimization.value = false
+            }
+        }
+    }
+
     private fun onStopOptimizationRequested() {
+        startJob?.cancel()
         launchUiStateUpdate(
             dataFetchBlock = { stopOptimizationUseCase() },
             skipLoading = true,
@@ -246,4 +325,8 @@ class MainViewModel @Inject constructor(
         val optimizationMode: AppOptimizationType,
         val isStartingOptimization: Boolean
     )
+
+    private companion object {
+        const val RUN_START_TIMEOUT_MS = 20_000L
+    }
 }

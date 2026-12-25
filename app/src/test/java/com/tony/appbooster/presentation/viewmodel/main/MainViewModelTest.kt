@@ -8,6 +8,13 @@ import com.tony.appbooster.domain.model.common.OptimizationResult
 import com.tony.appbooster.domain.model.common.Resource
 import com.tony.appbooster.domain.model.common.ResourceError
 import com.tony.appbooster.domain.model.settings.AppOptimizationType
+import com.tony.appbooster.domain.model.settings.AppPreferences
+import com.tony.appbooster.domain.model.settings.PreferenceToggle
+import com.tony.appbooster.domain.model.thermal.ThermalLevel
+import com.tony.appbooster.domain.usecase.settings.SetAppOptimizationTypeUseCase
+import com.tony.appbooster.domain.usecase.settings.SetPreferenceUseCase
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import com.tony.appbooster.domain.repository.AdbConnectionState
 import com.tony.appbooster.domain.usecase.adb.ConnectAdbUseCase
 import com.tony.appbooster.domain.usecase.adb.ObserveAdbConnectionStateUseCase
@@ -56,7 +63,17 @@ class MainViewModelTest {
     private val connectionStateFlow = MutableStateFlow<AdbConnectionState>(AdbConnectionState.Disconnected)
     private val logEntriesFlow = MutableStateFlow<List<com.tony.appbooster.domain.model.common.OptimizationLogEntry>>(emptyList())
     private val progressFlow = MutableStateFlow(OptimizationProgress())
-    private val analysisFlow = MutableStateFlow(OptimizationAnalysis())
+    /** Already analysed, so only the tests about automatic analysis trigger one. */
+    private val analysisFlow = MutableStateFlow(
+        OptimizationAnalysis(lastScanTimeMs = 1L, mode = AppOptimizationType.SPEED_PROFILE)
+    )
+    private val modeFlow = MutableStateFlow<Resource<AppOptimizationType>>(
+        Resource.Success(AppOptimizationType.SPEED_PROFILE)
+    )
+    private val preferencesFlow = MutableStateFlow(AppPreferences())
+    private val thermalFlow = MutableStateFlow(ThermalLevel.NORMAL)
+    private val setPreferenceUseCase: SetPreferenceUseCase = mockk()
+    private val setAppOptimizationTypeUseCase: SetAppOptimizationTypeUseCase = mockk()
 
     private lateinit var connectAdbUseCase: ConnectAdbUseCase
     private lateinit var stopOptimizationUseCase: StopOptimizationUseCase
@@ -97,7 +114,7 @@ class MainViewModelTest {
         every { observeOptimizationLogEntriesUseCase() } returns logEntriesFlow
         every { observeOptimizationProgressUseCase() } returns progressFlow
         every { observeOptimizationAnalysisUseCase() } returns analysisFlow
-        every { observeAppOptimizationTypeUseCase() } returns flowOf(Resource.Success(AppOptimizationType.SPEED_PROFILE))
+        every { observeAppOptimizationTypeUseCase() } returns modeFlow
     }
 
     @After
@@ -117,6 +134,10 @@ class MainViewModelTest {
         startAnalysisUseCase = startAnalysisUseCase,
         startOptimizationUseCase = startOptimizationUseCase,
         dismissOptimizationResultUseCase = dismissOptimizationResultUseCase,
+        setAppOptimizationTypeUseCase = setAppOptimizationTypeUseCase,
+        observePreferencesUseCase = mockk { every { this@mockk.invoke() } returns preferencesFlow },
+        setPreferenceUseCase = setPreferenceUseCase,
+        observeThermalLevelUseCase = mockk { every { this@mockk.invoke() } returns thermalFlow },
         appContext = appContext,
         navigationManager = navigationManager
     )
@@ -328,5 +349,72 @@ class MainViewModelTest {
         advanceUntilIdle()
 
         assertFalse(vm.uiState.value.data?.isStartingOptimization ?: false)
+    }
+
+    @Test
+    fun `apps are analysed on open and again when the mode changes`() = runTest {
+        analysisFlow.value = OptimizationAnalysis()
+        coEvery { startAnalysisUseCase(any()) } returns Resource.Success(Unit)
+        createViewModel()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { startAnalysisUseCase(AppOptimizationType.SPEED_PROFILE) }
+
+        modeFlow.value = Resource.Success(AppOptimizationType.FULL_OPTIMIZATION)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { startAnalysisUseCase(AppOptimizationType.FULL_OPTIMIZATION) }
+    }
+
+    @Test
+    fun `a mode changed during a run is analysed only when the run ends`() = runTest {
+        coEvery { startAnalysisUseCase(any()) } returns Resource.Success(Unit)
+        progressFlow.value = OptimizationProgress(runId = 1, isRunning = true)
+        createViewModel()
+        modeFlow.value = Resource.Success(AppOptimizationType.FULL_OPTIMIZATION)
+        advanceUntilIdle()
+        coVerify(exactly = 0) { startAnalysisUseCase(any()) }
+
+        progressFlow.value = OptimizationProgress(runId = 1, result = OptimizationResult.Completed)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { startAnalysisUseCase(AppOptimizationType.FULL_OPTIMIZATION) }
+    }
+
+    @Test
+    fun `starting lasts until the worker reports the new run`() = runTest {
+        coEvery { startOptimizationUseCase(any(), any()) } returns Resource.Success(Unit)
+        val vm = createViewModel()
+        advanceUntilIdle()
+
+        vm.onEvent(MainUiEvent.OnStartOptimizationClicked)
+        advanceTimeBy(5_000)
+        assertEquals(true, vm.uiState.value.data?.isStartingOptimization)
+
+        progressFlow.value = OptimizationProgress(runId = 7, isRunning = true)
+        runCurrent()
+        assertEquals(false, vm.uiState.value.data?.isStartingOptimization)
+    }
+
+    @Test
+    fun `starting ends at once when the run cannot start`() = runTest {
+        coEvery { startOptimizationUseCase(any(), any()) } returns Resource.Error(ResourceError.LogicError("no"))
+        val vm = createViewModel()
+        advanceUntilIdle()
+
+        vm.onEvent(MainUiEvent.OnStartOptimizationClicked)
+        advanceTimeBy(1_000)
+        assertEquals(false, vm.uiState.value.data?.isStartingOptimization)
+    }
+
+    @Test
+    fun `temperature and preferences reach the state and changes are saved`() = runTest {
+        coEvery { setPreferenceUseCase(any(), any()) } returns Resource.Success(Unit)
+        val vm = createViewModel()
+        thermalFlow.value = ThermalLevel.HOT
+        preferencesFlow.value = AppPreferences(pauseWhenHot = false)
+        vm.onEvent(MainUiEvent.OnPreferenceChanged(PreferenceToggle.HEAT_REMINDER, false))
+        advanceUntilIdle()
+
+        assertEquals(ThermalLevel.HOT, vm.uiState.value.data?.thermalLevel)
+        assertEquals(false, vm.uiState.value.data?.preferences?.pauseWhenHot)
+        coVerify(exactly = 1) { setPreferenceUseCase(PreferenceToggle.HEAT_REMINDER, false) }
     }
 }

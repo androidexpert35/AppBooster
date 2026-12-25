@@ -47,5 +47,12 @@ class OptimizationProgressTest {
         val result: OptimizationResult = OptimizationResult.Canceled
         assertTrue(result is OptimizationResult.Canceled)
     }
-}
 
+    @Test
+    fun `time left needs three apps and scales with what remains`() {
+        val run = OptimizationProgress(isRunning = true, processedCount = 2, totalCount = 10, activeDurationMs = 8_000)
+        assertEquals(null, run.estimatedRemainingMs)
+        assertEquals(12_000L, run.copy(processedCount = 4).estimatedRemainingMs)
+        assertEquals(null, run.copy(processedCount = 4, isRunning = false).estimatedRemainingMs)
+    }
+}

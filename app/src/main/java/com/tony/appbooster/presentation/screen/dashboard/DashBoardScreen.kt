@@ -48,7 +48,7 @@ import kotlinx.coroutines.flow.collectLatest
  * @param viewModel Shared [MainViewModel] providing optimization state and event callbacks.
  */
 @Composable
-fun DashboardScreen(viewModel: MainViewModel) {
+fun DashboardScreen(viewModel: MainViewModel, onOpenSettings: () -> Unit = {}) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 

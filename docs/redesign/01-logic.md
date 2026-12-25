@@ -24,9 +24,20 @@
 
 ## ViewModel principale
 - Analisi automatica alla prima apertura e quando cambia la modalità.
-- `isPreparing`: dal tocco su Launch finché la corsa parte, fallisce o scadono 20 s.
+- `isStartingOptimization`: dal tocco su Launch finché la corsa parte, fallisce o scadono 20 s.
 
 ## Fatto quando
-- [ ] Test `CoolingGate`: pausa, ripresa a LIGHT, ripresa ritardata a MODERATE, stop durante la pausa, preferenza spenta
-- [ ] Test stima del tempo, conteggio errori, analisi automatica
-- [ ] Tutti i test esistenti verdi
+- [x] Test `CoolingGate`: pausa, ripresa a LIGHT, ripresa ritardata a MODERATE, stop durante la pausa, preferenza spenta
+- [x] Test stima del tempo, conteggio errori, analisi automatica
+- [x] Tutti i test esistenti verdi
+
+## Cosa trovano pronto le schermate
+- `MainUiModel`: `optimizationProgress` (`processedCount`, `totalCount`, `skippedCount`, `failedCount`, `isCoolingDown`, `activeDurationMs`, `estimatedRemainingMs`, `result`), `optimizationAnalysis`, `thermalLevel`, `preferences`, `optimizationMode`, `isStartingOptimization`, `isCurrentResultDismissed`.
+- Eventi nuovi: `MainUiEvent.OnModeSelected(type)`, `MainUiEvent.OnPreferenceChanged(toggle, enabled)`, `SettingsUiEvent.OnPreferenceChanged(toggle, enabled)`.
+- `SettingsUiState`: `preferences`, `canPauseWhenHot`.
+- `Context.appLabel(packageName)` in `presentation/tools`.
+
+## Difetti preesistenti corretti qui
+- Dopo uno stop la corsa successiva ricompilava tutto: ora l'analisi si aggiorna app per app e si continua da dove si era.
+- Un'analisi annullata mescolava numeri parziali e vecchi.
+- A fine corsa le app "usate poco" venivano contate due volte.

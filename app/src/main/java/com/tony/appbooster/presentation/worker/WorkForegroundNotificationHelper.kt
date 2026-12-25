@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.work.ForegroundInfo
 import com.tony.appbooster.R
 import com.tony.appbooster.presentation.activity.MainActivity
@@ -161,6 +162,48 @@ object WorkForegroundNotificationHelper {
         return builder.build()
     }
 
+    /**
+     * Tells the user that a run has finished, on its own channel so it can be silenced separately.
+     * Does nothing when notifications are not allowed.
+     *
+     * @param context Context used to post the notification.
+     * @param optimizedCount Apps compiled in the run.
+     */
+    fun notifyDone(context: Context, optimizedCount: Int) {
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+
+        manager.createNotificationChannel(
+            NotificationChannel(
+                DONE_CHANNEL_ID,
+                context.getString(R.string.done_notification_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+        )
+        val openApp = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(context, DONE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle(context.getString(R.string.done_notification_title))
+            .setContentText(
+                context.resources.getQuantityString(R.plurals.done_notification_text, optimizedCount, optimizedCount)
+            )
+            .setContentIntent(openApp)
+            .setAutoCancel(true)
+            .build()
+        try {
+            manager.notify(DONE_NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // Permission revoked in the meantime: the result is still visible in the app.
+        }
+    }
+
     private const val NOTIFICATION_CHANNEL_ID = "optimization"
+    private const val DONE_CHANNEL_ID = "optimization_done"
+    private const val DONE_NOTIFICATION_ID = 1002
     private const val NOTIFICATION_ID = 1001
 }

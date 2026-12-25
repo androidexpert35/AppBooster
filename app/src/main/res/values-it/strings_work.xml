@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_cooling_down">In raffreddamento, riparte da sola</string>
+    <string name="done_notification_channel_name">Ottimizzazione terminata</string>
+    <string name="done_notification_title">Le tue app sono pronte</string>
+    <plurals name="done_notification_text">
+        <item quantity="one">%d app ottimizzata</item>
+        <item quantity="many">%d app ottimizzate</item>
+        <item quantity="other">%d app ottimizzate</item>
+    </plurals>
+</resources>

@@ -11,8 +11,8 @@ Punto di partenza per chiunque (persona o agente) riprenda il lavoro. **Leggi pr
 | # | Blocco | File | Dipende da | Chi implementa | Stato |
 |---|---|---|---|---|---|
 | 0 | Fondamenta: tema, font, scala, componenti, scena | [00-foundations.md](00-foundations.md) | – | T1 | ✅ |
-| 1 | Logica: calore, tempo rimasto, preferenze, notifica finale | [01-logic.md](01-logic.md) | – | T1 (codice a rischio) | ⬜ |
-| 2 | Setup iniziale | [02-setup.md](02-setup.md) | 0 | T2 | ✅ |
+| 1 | Logica: calore, tempo rimasto, preferenze, notifica finale | [01-logic.md](01-logic.md) | – | T1 (codice a rischio) | ✅ |
+| 2 | Setup iniziale | [02-setup.md](02-setup.md) | 0 | T2 | ⬜ |
 | 3 | Home, avviso calore, ottimizzazione, pausa, fine | [03-dashboard.md](03-dashboard.md) | 0, 1 | T2 | ⬜ |
 | 4 | Impostazioni, registro attività, navigazione | [04-settings.md](04-settings.md) | 0, 1 | T2 | ⬜ |
 | 5 | Review del diff finale | [05-review.md](05-review.md) | 2, 3, 4 | T1, una sola volta | ⬜ |
@@ -36,6 +36,13 @@ Stati: ⬜ da fare · 🟨 in corso · ✅ fatto. Chi chiude un blocco aggiorna 
 - **T2 (Sonnet)**: blocchi 2, 3, 4. Con i componenti pronti le schermate sono composizione. Una sessione per blocco, partendo dal solo file del blocco, su file diversi.
 - **Review**: una sola, T1, sul diff completo (contiene codice a rischio e supera le 400 righe: livello R2). Niente review intermedie: ogni blocco si auto-controlla con compilazione e test mirati.
 - **Regole di risparmio**: non leggere tutto il repo; ogni file di blocco elenca i file utili. Build con `rtk gradlew`, test con `--tests`. PNG di riferimento: aprirne uno, non tutti.
+
+## Lavoro in parallelo (blocchi 2, 3, 4)
+
+Le sessioni condividono **questa stessa cartella e questo branch**, su file diversi:
+- compila spesso ma solo quando i tuoi file sono in uno stato coerente; se la compilazione fallisce in file **non tuoi**, un'altra sessione sta scrivendo: aspetta un minuto e riprova, non correggerli;
+- commit con percorsi espliciti: `git add <file> && git commit -m "…" -- <file>`; se trovi `index.lock`, riprova dopo pochi secondi, non cancellarlo;
+- contratto tra 3 e 4: `DashboardScreen(viewModel: MainViewModel, onOpenSettings: () -> Unit)`. Il blocco 4 lo chiama, il blocco 3 lo implementa.
 
 ## Regole per ogni blocco
 
