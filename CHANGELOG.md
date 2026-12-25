@@ -2,7 +2,7 @@
 
 All notable changes to OptiDroid are listed here, newest first.
 
-## [1.8.0] - 2026-12-25
+## [2.0.0] - 2026-12-25
 
 The biggest OptiDroid update so far: a completely new look, smarter handling of heat, two new languages and much more reliable detection of apps and Shizuku.
 
@@ -61,7 +61,7 @@ The biggest OptiDroid update so far: a completely new look, smarter handling of 
 
 - Changed the version scheme to major, minor and patch.
 
-[1.8.0]: https://github.com/androidexpert35/AppBooster/compare/v1.7.0-10700...v1.8.0-10800
+[2.0.0]: https://github.com/androidexpert35/AppBooster/compare/v1.7.0-10700...v2.0.0-20000
 [1.7.0]: https://github.com/androidexpert35/AppBooster/compare/v1.6.1-10601...v1.7.0-10700
 [1.6.1]: https://github.com/androidexpert35/AppBooster/compare/v1.6.0-10600...v1.6.1-10601
 [1.6.0]: https://github.com/androidexpert35/AppBooster/compare/v1.5.0-10500...v1.6.0-10600
