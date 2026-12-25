@@ -34,6 +34,7 @@ class AdbRepositoryImplTest {
     private val shell = mockk<AdbShellDataSource>()
     private val query = mockk<PackageListQueryService>()
     private val resolver = mockk<CompilationInfoResolver>(relaxed = true) {
+        coEvery { withoutCodelessPackages(any()) } answers { firstArg() }
         coEvery { queryPackageCompilationInfo(any(), any()) } returns mockk(relaxed = true) {
             every { needsOptimization } returns true
         }
@@ -67,7 +68,7 @@ class AdbRepositoryImplTest {
 
         assertTrue(repository.executeOptimizationCommand(mode, true) is Resource.Success)
 
-        verify(exactly = 0) { resolver.markOptimized("a.bad") }
+        verify(exactly = 0) { resolver.markOptimized("a.bad", any()) }
         assertEquals(listOf("a.bad"), repository.optimizationAnalysis.value.packagesNeedingOptimization)
     }
 

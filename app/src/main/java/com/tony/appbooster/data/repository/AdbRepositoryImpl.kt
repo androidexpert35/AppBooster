@@ -199,7 +199,7 @@ class AdbRepositoryImpl @Inject constructor(
             logger.addLogEntry(LogEntryType.START, messageKey = LogMessageKey.STARTING_OPTIMIZATION,
                 detail = "Mode: $compileMode$forceLabel")
 
-            val allPackages = packageQuery.queryInstalledPackages()
+            val allPackages = compilationResolver.withoutCodelessPackages(packageQuery.queryInstalledPackages())
             logger.addLog("Found ${allPackages.size} installed packages.")
 
             val packagesToOptimize: List<String>
@@ -289,7 +289,7 @@ class AdbRepositoryImpl @Inject constructor(
         _optimizationAnalysis.value = OptimizationAnalysis(isScanning = true, mode = mode)
         logger.addLogEntry(LogEntryType.START, messageKey = LogMessageKey.STARTING_ANALYSIS)
 
-        val allPackages = packageQuery.queryInstalledPackages()
+        val allPackages = compilationResolver.withoutCodelessPackages(packageQuery.queryInstalledPackages())
 
         logger.addLogEntry(LogEntryType.ANALYZING, messageKey = LogMessageKey.FOUND_APPS,
             detail = "${allPackages.size} apps")
@@ -456,7 +456,7 @@ class AdbRepositoryImpl @Inject constructor(
                 onSuccess = { output ->
                     logger.addLog("Success: optimized $packageName")
                     logger.addLogEntry(LogEntryType.SUCCESS, messageKey = LogMessageKey.OPTIMIZED, packageName = packageName)
-                    compilationResolver.markOptimized(packageName)
+                    compilationResolver.markOptimized(packageName, compileMode)
                     removeFromAnalysis(packageName)
                     val trimmed = output.trim()
                     if (trimmed.isNotBlank() && !trimmed.equals("Success", ignoreCase = true)) {

@@ -35,6 +35,9 @@ class CompilationInfoResolver @Inject constructor(
         /** Hours before a session-cached optimisation result expires. */
         private const val SESSION_CACHE_VALIDITY_HOURS = 24L
 
+        /** Filter that compiles everything, so it satisfies every other mode too. */
+        private const val FULL_FILTER = "speed"
+
         /** Milliseconds per hour — avoids magic literal in cache TTL checks. */
         private const val MS_PER_HOUR = 1000L * 60 * 60
 
@@ -44,10 +47,10 @@ class CompilationInfoResolver @Inject constructor(
     }
 
     /**
-     * Packages successfully optimised in this session (package → timestamp).
+     * Packages successfully optimised in this session (package → filter and timestamp).
      * Avoids re-checking packages we just compiled.
      */
-    private val recentlyOptimizedPackages = mutableMapOf<String, Long>()
+    private val recentlyOptimizedPackages = mutableMapOf<String, Pair<String, Long>>()
 
     /**
      * Cached output of `dumpsys package dexopt` for the current analysis run.
@@ -64,9 +67,23 @@ class CompilationInfoResolver @Inject constructor(
      * Records a package as successfully optimised so future queries skip it.
      *
      * @param packageName Package that was just compiled.
+     * @param filter Compiler filter it was compiled with.
      */
-    fun markOptimized(packageName: String) {
-        recentlyOptimizedPackages[packageName] = System.currentTimeMillis()
+    fun markOptimized(packageName: String, filter: String) {
+        recentlyOptimizedPackages[packageName] = filter to System.currentTimeMillis()
+    }
+
+    /**
+     * Drops the packages that contain only resources, such as themes and overlays. Android always
+     * skips them, so they would count as "to do" forever.
+     *
+     * @param packages Installed packages.
+     * @return The packages Android can compile, or all of them when the system does not tell.
+     */
+    suspend fun withoutCodelessPackages(packages: List<String>): List<String> {
+        val dump = cachedDexoptDump ?: fetchDexoptDump()?.also { cachedDexoptDump = it } ?: return packages
+        val codeless = DexoptStatusParser.parseCodelessPackages(dump)
+        return packages.filterNot { it in codeless }
     }
 
     /**
@@ -129,7 +146,9 @@ class CompilationInfoResolver @Inject constructor(
         packageName: String,
         targetFilter: String
     ): AppCompilationInfo? {
-        val cachedTime = recentlyOptimizedPackages[packageName] ?: return null
+        val (filter, cachedTime) = recentlyOptimizedPackages[packageName] ?: return null
+        // A profile-guided result does not satisfy a request for full compilation.
+        if (filter != targetFilter && filter != FULL_FILTER) return null
         val hoursSince = (System.currentTimeMillis() - cachedTime) / MS_PER_HOUR
         if (hoursSince >= SESSION_CACHE_VALIDITY_HOURS) return null
 
