@@ -1,0 +1,233 @@
+<resources>
+    <string name="app_name">OptiDroid</string>
+    <string name="ok">ok</string>
+    <!-- Settings screen title -->
+    <string name="settings_title">Ajustes</string>
+
+    <!-- Compilation mode setting -->
+    <string name="settings_compilation_mode_content_description">Ajuste del modo de compilación</string>
+    <string name="settings_compilation_mode_title">Modo de compilación</string>
+
+    <!-- Optimization mode labels -->
+    <string name="settings_optimization_speed_profile">
+        speed-profile
+    </string>
+    <string name="settings_optimization_full_optimization">
+        full-optimization
+    </string>
+
+    <!-- Current optimization mode description -->
+    <!-- %1$s is the human-readable label of the optimization mode -->
+    <string name="settings_compilation_mode_current_value">Modo actual: “%1$s”</string>
+
+    <!-- Icons content descriptions -->
+    <string name="settings_compilation_mode_icon_description">Icono de los ajustes del modo de compilación</string>
+    <string name="settings_app_info_content_description">Información de la aplicación</string>
+    <string name="settings_app_info_icon_description">Icono de información de la app</string>
+
+    <!-- App info section -->
+    <string name="settings_app_info_title">Información de la app</string>
+
+    <!-- App version label -->
+    <!-- %1$s is the version name (e.g. 1.0.0) and %2$s is the build type (e.g. Alpha) -->
+    <string name="settings_app_version_with_channel">Versión %1$s (%2$s)</string>
+    <!-- Fallback if you show only the version name -->
+    <string name="settings_app_version">Versión %1$s</string>
+
+    <!-- Generic actions -->
+    <string name="action_allow">Permitir</string>
+    <string name="action_not_now">Ahora no</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_open_shizuku">Abrir Shizuku</string>
+    <string name="action_start">Empezar</string>
+    <string name="action_stop">Detener</string>
+    <string name="action_run_again">Repetir</string>
+    <string name="action_force_optimize">Forzar la reoptimización de todo</string>
+    <string name="action_force_optimize_short">Reoptimizar todo</string>
+    <string name="action_dismiss">Cerrar</string>
+
+    <!-- Notification permission rationale -->
+    <string name="notification_permission_rationale_title">¿Activar las notificaciones?</string>
+    <string name="notification_permission_rationale_message">OptiDroid necesita una notificación para seguir optimizando en segundo plano y para mostrarte el botón Parar.\n\nSolo la verás durante la optimización, y recibirás otra cuando termine.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">OptiDroid</string>
+    <string name="dashboard_optimizing_title">Optimizando apps</string>
+    <string name="dashboard_optimizing_subtitle">Espera mientras mejoramos el rendimiento</string>
+    <string name="dashboard_current_app_label">App actual</string>
+    <string name="dashboard_preparing">Preparando…</string>
+    <string name="dashboard_progress_fraction">%1$d/%2$d</string>
+
+    <string name="dashboard_stop_optimization_cd">Detener la optimización</string>
+    <string name="dashboard_stop_description">Se detiene al terminar la app actual</string>
+
+    <string name="dashboard_result_completed_title">Optimización terminada</string>
+    <string name="dashboard_result_canceled_title">Optimización cancelada</string>
+    <string name="dashboard_result_completed_count">%1$d de %2$d apps optimizadas</string>
+    <string name="dashboard_result_canceled_count">%1$d de %2$d apps optimizadas antes de parar</string>
+
+    <string name="dashboard_terminal_section_title">Salida del terminal</string>
+    <string name="dashboard_terminal_empty_title">Aún no hay nada</string>
+    <string name="dashboard_terminal_empty_subtitle">Inicia la optimización para ver la salida del terminal</string>
+
+    <!-- Shizuku setup -->
+    <string name="shizuku_setup_title">Configurar Shizuku</string>
+    <string name="shizuku_refresh_status_cd">Actualizar estado</string>
+
+    <string name="shizuku_hero_checking_title">Comprobando…</string>
+    <string name="shizuku_hero_install_title">Instala Shizuku</string>
+    <string name="shizuku_hero_start_title">Inicia Shizuku</string>
+    <string name="shizuku_hero_permission_title">Concede el permiso</string>
+    <string name="shizuku_hero_ready_title">¡Todo listo!</string>
+
+    <string name="shizuku_hero_checking_subtitle">Comprobando si Shizuku está disponible</string>
+    <string name="shizuku_hero_install_subtitle">Shizuku permite optimizaciones avanzadas</string>
+    <string name="shizuku_hero_start_subtitle">Se configura una sola vez, por ADB o root</string>
+    <string name="shizuku_hero_permission_subtitle">Permite que AppBooster use Shizuku</string>
+    <string name="shizuku_hero_ready_subtitle">Shizuku está listo para optimizar</string>
+
+    <string name="shizuku_setup_progress_label">Progreso de la configuración</string>
+    <string name="shizuku_checking_status">Comprobando el estado de Shizuku…</string>
+    <string name="shizuku_checking_error_with_reason">Error: %1$s</string>
+
+    <string name="shizuku_install_description">Shizuku es una app gratuita y de código abierto que permite a otras apps ejecutar comandos con privilegios elevados. Así, AppBooster puede hacer optimizaciones avanzadas sin acceso root.\n\nCuando la instales, vuelve aquí para seguir.\n\n¿Ya lo tienes instalado? Inicia su servicio, vuelve aquí y actualiza el estado. Shizuku debe estar en el mismo perfil que AppBooster, no en la Carpeta segura ni en un perfil de trabajo. Si lo ocultaste o cambiaste el nombre de su paquete, recupera el original.</string>
+    <string name="shizuku_download_action">Descargar Shizuku</string>
+
+    <string name="shizuku_start_service_title">Inicia el servicio de Shizuku</string>
+    <string name="shizuku_start_service_description">Shizuku está instalado, pero el servicio no está activo. Inícialo una vez con uno de estos métodos:</string>
+
+    <string name="shizuku_method_adb_title">Por ADB (recomendado)</string>
+    <string name="shizuku_method_adb_instruction">Conecta el dispositivo a un PC y ejecuta este comando, o el que muestre Shizuku si es distinto:</string>
+    <string name="shizuku_method_adb_command">adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh</string>
+
+    <string name="shizuku_method_root_title">Por root</string>
+    <string name="shizuku_method_root_description">Si tu dispositivo tiene root, abre Shizuku y elige la opción de iniciar con root.</string>
+
+    <string name="shizuku_grant_description">¡Shizuku está activo! Ahora AppBooster necesita permiso para usarlo. Toca el botón de abajo y permite el acceso en el aviso de Shizuku.</string>
+    <string name="shizuku_grant_requesting">Solicitando…</string>
+
+    <string name="shizuku_ready_title">¡Todo listo!</string>
+    <string name="shizuku_ready_description">Shizuku está configurado. AppBooster ya puede hacer optimizaciones avanzadas.</string>
+    <string name="shizuku_ready_redirecting">Redirigiendo…</string>
+
+    <!-- Settings -->
+    <string name="settings_top_bar_title">Ajustes</string>
+    <string name="settings_section_optimization_title">Modo de optimización</string>
+    <string name="settings_section_optimization_subtitle">Elige cómo se optimizan las apps</string>
+    <string name="settings_section_shizuku_title">Estado de Shizuku</string>
+    <string name="settings_section_shizuku_subtitle">Servicio para ejecutar comandos con privilegios</string>
+    <string name="settings_section_about_title">Acerca de</string>
+    <string name="settings_section_about_subtitle">Información de la app</string>
+
+    <string name="settings_opt_speed_title">Perfil de uso</string>
+    <string name="settings_opt_speed_description">Optimiza según el uso que haces. Instalación más rápida y rendimiento equilibrado.</string>
+    <string name="settings_opt_full_title">Optimización completa</string>
+    <string name="settings_opt_full_description">Rendimiento máximo. Tarda más en compilar, pero todo va más rápido.</string>
+
+    <string name="settings_optimization_mode_cd">Modo de optimización: %1$s</string>
+    <string name="settings_selected_cd">Seleccionado</string>
+
+    <string name="settings_shizuku_label">Shizuku</string>
+
+    <string name="settings_status_ready_title">Listo</string>
+    <string name="settings_status_ready_description">Shizuku está autorizado y listo para ejecutar comandos</string>
+    <string name="settings_status_permission_required_title">Falta el permiso</string>
+    <string name="settings_status_permission_required_description">Concede a esta app el permiso de Shizuku</string>
+    <string name="settings_status_not_running_title">Inactivo</string>
+    <string name="settings_status_not_running_description">Inicia el servicio desde la app Shizuku</string>
+    <string name="settings_status_not_installed_title">No instalado</string>
+    <string name="settings_status_not_installed_description">Instala Shizuku, o inícialo si ya lo tienes</string>
+
+    <!-- Error UI -->
+    <string name="error_icon_cd">Icono de error</string>
+
+    <!-- Errors (BaseViewModel) -->
+    <string name="error_unexpected_title">Error inesperado</string>
+    <string name="error_unknown_title">Error desconocido</string>
+    <string name="error_unknown_message">Se produjo un error inesperado.</string>
+    <string name="error_unknown_fallback_message">Se produjo un error desconocido.</string>
+
+    <string name="error_generic_title">Error</string>
+    <string name="error_generic_fallback_message">Se produjo un error al procesar la solicitud.</string>
+
+    <string name="error_network_title">Error de red</string>
+    <string name="error_network_message">Comprueba tu conexión.</string>
+
+    <string name="error_security_title">Error de seguridad</string>
+    <string name="error_security_message">No se pudo establecer una conexión segura.</string>
+
+    <string name="error_database_title">Error de base de datos</string>
+    <string name="error_select_optimization_mode_first">Elige antes un modo de optimización</string>
+
+    <string name="dashboard_ready_speed_profile_title">Perfil de uso</string>
+    <string name="dashboard_ready_speed_profile_description">Optimiza las apps según el uso que haces</string>
+    <string name="dashboard_ready_full_optimization_title">Optimización completa</string>
+    <string name="dashboard_ready_full_optimization_description">Compilación para el máximo rendimiento</string>
+
+    <string name="about_app_title">OptiDroid</string>
+    <string name="about_version_code">Código %1$s</string>
+    <string name="about_open_source_title">Código abierto</string>
+    <string name="about_open_source_description">Ver el código fuente en GitHub</string>
+    <string name="about_open_source_url">https://github.com/androidexpert35/AppBooster?tab=readme-ov-file</string>
+    <string name="about_open_source_cd">Repositorio de código abierto en GitHub</string>
+
+    <!-- Preview-only strings (used in @Preview composables) -->
+    <string name="base_dialog_preview_title">Sin conexión</string>
+    <string name="base_dialog_preview_message">No se pudo conectar con el servidor. Comprueba tu conexión a Internet e inténtalo de nuevo.</string>
+    <string name="base_dialog_preview_confirm">OK</string>
+    <string name="base_dialog_preview_cancel">Cancelar</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_dashboard">Inicio</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Optimization analysis -->
+    <string name="analysis_scanning_title">Revisando apps</string>
+    <string name="analysis_scanning_subtitle">Comprobando qué falta por optimizar…</string>
+    <string name="analysis_tap_to_scan">Toca para revisar las apps</string>
+    <string name="analysis_complete_title">Revisión terminada</string>
+    <string name="analysis_apps_need_optimization">%1$d apps por optimizar</string>
+    <string name="analysis_apps_already_optimized">%1$d apps ya optimizadas</string>
+    <string name="analysis_all_optimized_title">¡Todo optimizado!</string>
+    <string name="analysis_all_optimized_subtitle">Tu dispositivo ya va a pleno rendimiento</string>
+    <string name="analysis_all_optimized_force_hint">¿Has actualizado el sistema? Reoptimiza todo para recuperar la máxima velocidad</string>
+    <string name="analysis_last_optimized">Optimizada hace %1$d días</string>
+    <string name="analysis_never_optimized">Nunca optimizada</string>
+    <string name="analysis_recently_updated">Actualizada hace poco</string>
+    <string name="analysis_skip_reason_recent">Optimizada hace poco</string>
+    <string name="analysis_skip_reason_optimal">Ya está al máximo</string>
+    <string name="analysis_card_needs_optimization">Por optimizar</string>
+    <string name="analysis_card_optimized">Optimizadas</string>
+    <string name="analysis_card_no_profile">Sin perfil</string>
+    <string name="analysis_view_details">Ver detalles</string>
+
+    <!-- Activity feed UI -->
+    <string name="activity_feed_title">Actividad</string>
+    <string name="activity_feed_empty_title">Todo listo para optimizar</string>
+    <string name="activity_feed_empty_subtitle">Toca Despegar para empezar</string>
+    <string name="activity_feed_optimized_cd">Optimizada</string>
+
+    <!-- Log messages (resolved from LogMessageKey at the presentation layer) -->
+    <string name="log_optimization_cancelled">Optimización cancelada</string>
+    <string name="log_analysis_cancelled">Revisión cancelada</string>
+    <string name="log_starting_optimization">Iniciando la optimización</string>
+    <string name="log_no_packages_found">No hay paquetes</string>
+    <string name="log_force_mode">Modo forzado</string>
+    <string name="log_optimizing_app">Optimizando…</string>
+    <string name="log_optimized">Optimizada</string>
+    <string name="log_optimization_failed_app">Error</string>
+    <string name="log_optimization_failed">Error en la optimización</string>
+    <string name="log_optimization_complete">¡Optimización terminada!</string>
+    <string name="log_all_apps_optimized">¡Todo optimizado!</string>
+    <string name="log_using_cached_analysis">Revisión guardada</string>
+    <string name="log_starting_analysis">Iniciando la revisión</string>
+    <string name="log_found_apps">Apps encontradas</string>
+    <string name="log_analyzing_apps">Revisando apps…</string>
+    <string name="log_analysis_failed">Error en la revisión</string>
+    <string name="log_analysis_complete">Revisión terminada</string>
+    <string name="log_needs_optimization">Pendiente</string>
+    <string name="log_already_optimized">Ya optimizada</string>
+    <string name="log_optimal">Al máximo</string>
+    <string name="log_no_profile_never_used">Sin perfil</string>
+    <string name="log_mode_info">Modo</string>
+</resources>
