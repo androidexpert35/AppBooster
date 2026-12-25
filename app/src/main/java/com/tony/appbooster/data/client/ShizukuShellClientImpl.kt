@@ -25,6 +25,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
+import rikka.shizuku.ShizukuProvider
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -209,13 +210,24 @@ class ShizukuShellClientImpl @Inject constructor(
         }
     }
 
-    private fun isShizukuInstalled(): Boolean {
-        return try {
-            context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0)
-            true
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
-        }
+    private fun isShizukuInstalled(): Boolean = installedShizukuPackages().isNotEmpty()
+
+    /**
+     * Finds the installed Shizuku apps, the official package name first.
+     *
+     * Some forks can rename their package (e.g. to hide it from other apps) but still define the
+     * Shizuku permission, so the package that defines it is also accepted. Recent Android versions
+     * return it only for visible packages, which the launcher `<queries>` entry covers. Permissions
+     * are global on older versions, so the package must also be installed in this profile.
+     */
+    private fun installedShizukuPackages(): List<String> {
+        val packageManager = context.packageManager
+        val permissionOwner = runCatching {
+            packageManager.getPermissionInfo(ShizukuProvider.PERMISSION, 0).packageName
+        }.getOrNull()
+        return listOfNotNull(SHIZUKU_PACKAGE, permissionOwner, SHIZAKO_PACKAGE)
+            .distinct()
+            .filter { runCatching { packageManager.getPackageInfo(it, 0) }.isSuccess }
     }
 
     override suspend fun requestPermission() {
@@ -363,7 +375,8 @@ class ShizukuShellClientImpl @Inject constructor(
     }
 
     override fun openShizukuApp() {
-        val intent = context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
+        val intent = installedShizukuPackages()
+            .firstNotNullOfOrNull { context.packageManager.getLaunchIntentForPackage(it) }
         if (intent != null) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
@@ -388,6 +401,7 @@ class ShizukuShellClientImpl @Inject constructor(
     companion object {
         private const val TAG = "ShizukuShellClient"
         private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+        private const val SHIZAKO_PACKAGE = "com.churan.shizako"
         private const val PERMISSION_REQUEST_CODE = 1001
 
         /** Shizuku starts a new process for the service, which can take seconds on slow devices. */
