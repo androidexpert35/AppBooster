@@ -72,7 +72,6 @@
         <item>Your data isn’t touched. Only the compiled code changes.</item>
         <item>Worth repeating after a system update.</item>
     </string-array>
-    <string name="dash_stop_after_app">Stop after this app</string>
     <string name="dash_stop_here">Stop here</string>
 
     <!-- Outcome -->
@@ -90,6 +89,7 @@
         <item quantity="other">Stopped at %1$d of %2$d</item>
     </plurals>
     <string name="dash_stopped_body">Apps finished so far stay optimized. You can pick up the rest any time.</string>
+    <string name="dash_stopped_body_nothing_left">Apps finished so far stay optimized.</string>
     <string name="dash_failed_title">The run didn’t finish</string>
     <string name="dash_failed_body">Something went wrong. Check that Shizuku is running, then try again.</string>
     <plurals name="dash_failed_apps">

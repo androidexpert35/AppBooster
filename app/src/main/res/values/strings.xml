@@ -66,7 +66,7 @@
 
     <!-- Notification permission rationale -->
     <string name="notification_permission_rationale_title">Enable notifications?</string>
-    <string name="notification_permission_rationale_message">OptiDroid uses a foreground notification to keep optimization running in the background and to show a Stop button.\n\nWe only post notifications while optimization is running.</string>
+    <string name="notification_permission_rationale_message">OptiDroid uses a foreground notification to keep optimization running in the background and to show a Stop button.\n\nWe only post notifications while optimization is running and once when it’s done.</string>
 
     <!-- Dashboard -->
     <string name="dashboard_title">OptiDroid</string>

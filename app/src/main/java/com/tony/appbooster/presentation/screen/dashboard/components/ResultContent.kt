@@ -25,9 +25,10 @@ private const val MS_PER_MINUTE = 60_000f
  *
  * @param phase [DashboardPhase.COMPLETED], [DashboardPhase.STOPPED] or [DashboardPhase.FAILED].
  * @param progress Counters of the finished run.
+ * @param appsLeft Apps still to optimize according to the analysis.
  */
 @Composable
-internal fun ResultContent(phase: DashboardPhase, progress: OptimizationProgress) {
+internal fun ResultContent(phase: DashboardPhase, progress: OptimizationProgress, appsLeft: Int) {
     val total = progress.totalCount
     val processed = progress.processedCount
     val failed = progress.failedCount
@@ -49,7 +50,9 @@ internal fun ResultContent(phase: DashboardPhase, progress: OptimizationProgress
     )
     PhaseBody(
         when (phase) {
-            DashboardPhase.STOPPED -> stringResource(R.string.dash_stopped_body)
+            DashboardPhase.STOPPED -> stringResource(
+                if (appsLeft > 0) R.string.dash_stopped_body else R.string.dash_stopped_body_nothing_left
+            )
             // The technical reason is in English and goes to the activity log.
             DashboardPhase.FAILED -> stringResource(R.string.dash_failed_body)
             else -> stringResource(R.string.dash_done_body)

@@ -16,7 +16,6 @@
     <string name="setup_start_title">Start Shizuku</string>
     <string name="setup_start_body">It’s installed, but not running yet. Open it and start the service, or run this from a computer:</string>
     <string name="setup_start_action">Open Shizuku</string>
-    <string name="setup_adb_command" translatable="false">adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh</string>
     <string name="setup_copy">Copy</string>
     <string name="setup_copied">Copied</string>
 

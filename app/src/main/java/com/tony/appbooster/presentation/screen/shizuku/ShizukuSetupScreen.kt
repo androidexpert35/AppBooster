@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +54,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.tony.appbooster.R
 import com.tony.appbooster.domain.model.shizuku.ShizukuState
+import com.tony.appbooster.presentation.tools.shizukuStartCommand
 import com.tony.appbooster.presentation.ui.components.ExpressiveScreen
 import com.tony.appbooster.presentation.ui.components.PrimaryButton
 import com.tony.appbooster.presentation.ui.components.RocketPhase
@@ -154,7 +156,8 @@ private fun ShizukuSetupContent(
             step == ShizukuSetupStep.START_SERVICE -> {
                 StepSegments(current = 1)
                 StepTexts(stringResource(R.string.setup_start_title), stringResource(R.string.setup_start_body))
-                CommandCard(stringResource(R.string.setup_adb_command))
+                val packageManager = LocalContext.current.packageManager
+                CommandCard(remember(packageManager) { shizukuStartCommand(packageManager) })
             }
             step == ShizukuSetupStep.GRANT_PERMISSION -> {
                 StepSegments(current = 2)

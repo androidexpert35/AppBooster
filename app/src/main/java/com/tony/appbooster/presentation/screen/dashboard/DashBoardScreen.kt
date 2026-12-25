@@ -167,10 +167,7 @@ private fun DashboardContent(
                         Column(Modifier.fillMaxWidth()) {
                             when (it.phase) {
                                 DashboardPhase.RUNNING, DashboardPhase.COOLING -> SecondaryButton(
-                                    stringResource(
-                                        if (it.phase == DashboardPhase.COOLING) R.string.dash_stop_here
-                                        else R.string.dash_stop_after_app
-                                    ),
+                                    stringResource(R.string.dash_stop_here),
                                     { onEvent(MainUiEvent.OnStopOptimizationClicked) }
                                 )
 
@@ -202,7 +199,11 @@ private fun DashboardContent(
                                 LiveContent(it.model, tipIndex) { tipIndex = (tipIndex + 1).coerceAtLeast(0) }
 
                             DashboardPhase.COMPLETED, DashboardPhase.STOPPED, DashboardPhase.FAILED ->
-                                ResultContent(it.phase, it.model.optimizationProgress)
+                                ResultContent(
+                                    phase = it.phase,
+                                    progress = it.model.optimizationProgress,
+                                    appsLeft = it.model.optimizationAnalysis.appsNeedingOptimization
+                                )
 
                             else -> IdleContent(it.phase, it.model)
                         }

@@ -72,7 +72,6 @@
         <item>I tuoi dati restano dove sono: cambia solo il codice compilato.</item>
         <item>Conviene ripeterlo dopo un aggiornamento di sistema.</item>
     </string-array>
-    <string name="dash_stop_after_app">Ferma dopo questa app</string>
     <string name="dash_stop_here">Ferma qui</string>
 
     <!-- Outcome -->
@@ -90,6 +89,7 @@
         <item quantity="other">Fermata a %1$d di %2$d</item>
     </plurals>
     <string name="dash_stopped_body">Le app già completate restano ottimizzate. Puoi finire le altre quando vuoi.</string>
+    <string name="dash_stopped_body_nothing_left">Le app già completate restano ottimizzate.</string>
     <string name="dash_failed_title">Ottimizzazione non riuscita</string>
     <string name="dash_failed_body">Qualcosa è andato storto. Controlla che Shizuku sia attivo e riprova.</string>
     <plurals name="dash_failed_apps">
