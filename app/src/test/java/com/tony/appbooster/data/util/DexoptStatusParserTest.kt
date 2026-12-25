@@ -210,6 +210,19 @@ class DexoptStatusParserTest {
     }
 
     @Test
+    fun `an instruction set line does not count as code`() {
+        val dump = """
+            |  [com.theme.overlay]
+            |    Instruction Set: arm64
+            |  [com.real.app]
+            |    Instruction Set: arm64
+            |      path: /data/app/base.apk
+        """.trimMargin()
+
+        assertEquals(setOf("com.theme.overlay"), DexoptStatusParser.parseCodelessPackages(dump))
+    }
+
+    @Test
     fun `an unknown dump format drops nothing`() {
         assertEquals(emptySet<String>(), DexoptStatusParser.parseCodelessPackages("  [com.a]\n  [com.b]"))
     }

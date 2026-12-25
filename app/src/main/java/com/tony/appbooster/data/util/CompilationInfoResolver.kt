@@ -172,14 +172,6 @@ class CompilationInfoResolver @Inject constructor(
         targetFilter: String,
         lastUpdateTimeMs: Long?
     ): AppCompilationInfo? {
-        if (cachedDexoptDump == null) {
-            logger.addLogEntry(LogEntryType.ANALYZING, "Dexopt dump",
-                detail = "dumpsys package dexopt (once per run)")
-        } else {
-            logger.addLogEntry(LogEntryType.INFO, "Dexopt dump",
-                packageName = packageName, detail = "cache hit")
-        }
-
         val dump = cachedDexoptDump ?: fetchDexoptDump()
         cachedDexoptDump = dump
 
@@ -413,6 +405,8 @@ class CompilationInfoResolver @Inject constructor(
      * @return Dexopt dump string on success, or null on failure.
      */
     private suspend fun fetchDexoptDump(): String? {
+        logger.addLogEntry(LogEntryType.ANALYZING, "Dexopt dump",
+            detail = "dumpsys package dexopt (once per run)")
         val result = shellDataSource.executeCommandDetailed("dumpsys package dexopt")
         val dexopt = result.getOrNull()
 

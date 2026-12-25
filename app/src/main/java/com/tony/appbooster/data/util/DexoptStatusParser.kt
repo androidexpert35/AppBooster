@@ -115,6 +115,8 @@ internal object DexoptStatusParser {
             val header = PACKAGE_HEADER.matchEntire(line)
             when {
                 header != null -> current = header.groupValues[1].also(codeless::add)
+                // Android 8 may print this under every package, with or without code.
+                line.trimStart().startsWith("Instruction Set:") -> Unit
                 line.isNotBlank() -> {
                     current?.let(codeless::remove)
                     if (line.trimStart().startsWith("path:")) hasPaths = true
