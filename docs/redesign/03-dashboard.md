@@ -31,6 +31,11 @@ Una sola `ExpressiveScreen`: la scena resta la stessa istanza e cambia fase, cos
 - **Fine**: titolo, testo, riquadri (ottimizzate, saltate, durata). Se `failedCount` > 0 una riga lo dice. Interrotto: "Continua". Errore: motivo e "Riprova".
 
 ## Fatto quando
-- [ ] Test di `toDashboardPhase()` per ogni riga della tabella
-- [ ] `NotificationPermissionGate` continua a precedere l'avvio
-- [ ] Anteprime di ogni stato, scuro; home e in corso anche chiaro
+- [x] Test di `toDashboardPhase()` per ogni riga della tabella
+- [x] `NotificationPermissionGate` continua a precedere l'avvio
+- [x] Anteprime di ogni stato, scuro; home e in corso anche chiaro
+
+## Note di implementazione
+- La schermata non sta dentro `AppBaseScreen`: quello ricostruisce il contenuto a ogni cambio di stato e ricreerebbe il razzo. Resta solo per caricamento e dialogo d'errore.
+- Componenti comuni invariati. I riquadri di tempo e temperatura sono locali (`LiveContent`), perché nel design il valore è più piccolo di quello di `TileRow`.
+- Stato "da analizzare": testi nuovi (il design non lo prevede) con pulsante "Controlla le app".
