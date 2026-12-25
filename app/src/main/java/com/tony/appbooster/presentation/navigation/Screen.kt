@@ -1,13 +1,8 @@
 package com.tony.appbooster.presentation.navigation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Build
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.ui.graphics.vector.ImageVector
-
-sealed class Screen(val route: String, val icon: ImageVector) {
-    data object ShizukuSetup : Screen("shizuku_setup", Icons.Rounded.Security)
-    data object Dashboard : Screen("dashboard", Icons.Rounded.Build)
-    data object Settings : Screen("settings", Icons.Rounded.Settings)
+/** Destinations of the main section, in the order they are reached. */
+sealed class Screen(val route: String) {
+    data object Dashboard : Screen("dashboard")
+    data object Settings : Screen("settings")
+    data object ActivityLog : Screen("activity_log")
 }

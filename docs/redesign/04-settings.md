@@ -20,6 +20,12 @@ Riferimento: `reference/3-settings-light.png` (prime due).
 La cosa che "gli utenti dicono spesso" e che voleva nelle impostazioni non è stata specificata. Per ora la copre "Buono a sapersi"; aggiungerla è una voce in più nell'elenco.
 
 ## Fatto quando
-- [ ] `--tests "*SettingsViewModelTest"` verdi
-- [ ] Indietro di sistema: registro → impostazioni → home
-- [ ] Ruotando si resta sulla schermata aperta
+- [x] `--tests "*SettingsViewModelTest"` verdi
+- [x] Indietro di sistema: registro → impostazioni → home (garantito dal `NavHost`; da provare su dispositivo, blocco 6)
+- [x] Ruotando si resta sulla schermata aperta (`rememberNavController` salva lo stato; da provare su dispositivo, blocco 6)
+
+## Note
+- Componenti comuni: nessuna modifica.
+- Fuori elenco: tolti `NavigationLayoutType` e `navigationLayoutType()` da `presentation/tools/WindowSizeUtils.kt`, rimasti senza usi.
+- `screen/settings/model/AppInfo` resta: lo usa `SettingsViewModel`.
+- In `strings.xml` restano senza usi le voci `nav_*` e le vecchie `settings_*`: non toccate per non creare conflitti con il bugfix.

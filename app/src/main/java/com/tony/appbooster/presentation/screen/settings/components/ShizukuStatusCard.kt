@@ -1,162 +1,91 @@
 package com.tony.appbooster.presentation.screen.settings.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tony.appbooster.R
 import com.tony.appbooster.domain.model.shizuku.ShizukuState
+import com.tony.appbooster.presentation.ui.components.ScallopBadge
+import com.tony.appbooster.presentation.ui.theme.AppBoosterTheme
 
 /**
- * Card displaying the current [ShizukuState] with a contextual icon, title,
- * and description that adapt to each possible state variant.
+ * Summary of the Shizuku connection: secondary colors when ready, tertiary colors with the reason
+ * when something is wrong.
  *
- * @param shizukuState The current runtime state of the Shizuku service.
+ * @param state Current state of the Shizuku service and permission.
+ * @param modifier Layout modifier.
  */
 @Composable
-internal fun ShizukuStatusCard(shizukuState: ShizukuState) {
-    val (statusIcon, statusColor, containerColor, title, description) = when (shizukuState) {
-        ShizukuState.Ready -> ShizukuStatusConfig(
-            icon = Icons.Rounded.CheckCircle,
-            iconColor = MaterialTheme.colorScheme.primary,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            title = stringResource(R.string.settings_status_ready_title),
-            description = stringResource(R.string.settings_status_ready_description)
-        )
-        ShizukuState.PermissionRequired -> ShizukuStatusConfig(
-            icon = Icons.Rounded.Warning,
-            iconColor = MaterialTheme.colorScheme.tertiary,
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            title = stringResource(R.string.settings_status_permission_required_title),
-            description = stringResource(R.string.settings_status_permission_required_description)
-        )
-        ShizukuState.NotRunning -> ShizukuStatusConfig(
-            icon = Icons.Rounded.Warning,
-            iconColor = MaterialTheme.colorScheme.error,
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            title = stringResource(R.string.settings_status_not_running_title),
-            description = stringResource(R.string.settings_status_not_running_description)
-        )
-        ShizukuState.NotInstalled -> ShizukuStatusConfig(
-            icon = Icons.Rounded.Error,
-            iconColor = MaterialTheme.colorScheme.error,
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            title = stringResource(R.string.settings_status_not_installed_title),
-            description = stringResource(R.string.settings_status_not_installed_description)
-        )
-        is ShizukuState.Error -> ShizukuStatusConfig(
-            icon = Icons.Rounded.Error,
-            iconColor = MaterialTheme.colorScheme.error,
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            title = stringResource(R.string.error_generic_title),
-            description = shizukuState.message
-        )
+fun ShizukuStatusCard(state: ShizukuState, modifier: Modifier = Modifier) {
+    val ready = state is ShizukuState.Ready
+    val title = stringResource(
+        when (state) {
+            ShizukuState.Ready -> R.string.settings_shizuku_ready_title
+            ShizukuState.NotInstalled -> R.string.settings_shizuku_missing_title
+            ShizukuState.NotRunning -> R.string.settings_shizuku_stopped_title
+            ShizukuState.PermissionRequired -> R.string.settings_shizuku_permission_title
+            is ShizukuState.Error -> R.string.settings_shizuku_error_title
+        }
+    )
+    val body = when (state) {
+        ShizukuState.Ready -> stringResource(R.string.settings_shizuku_ready_body)
+        ShizukuState.NotInstalled -> stringResource(R.string.settings_shizuku_missing_body)
+        ShizukuState.NotRunning -> stringResource(R.string.settings_shizuku_stopped_body)
+        ShizukuState.PermissionRequired -> stringResource(R.string.settings_shizuku_permission_body)
+        is ShizukuState.Error -> state.message
     }
+    val colors = MaterialTheme.colorScheme
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = if (ready) colors.secondaryContainer else colors.tertiaryContainer,
+        contentColor = if (ready) colors.onSecondaryContainer else colors.onTertiaryContainer
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
+            Modifier
+                .semantics(mergeDescendants = true) {}
+                .padding(horizontal = 18.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Surface(
-                modifier = Modifier.size(52.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = containerColor
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = statusIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp),
-                        tint = statusColor
-                    )
-                }
-            }
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Security,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_shizuku_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            ScallopBadge(
+                icon = if (ready) Icons.Rounded.Check else Icons.Rounded.PriorityHigh,
+                side = 56.dp,
+                container = if (ready) colors.primary else colors.tertiary,
+                content = if (ready) colors.onPrimary else colors.onTertiary
+            )
+            Column {
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                Text(body, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
 }
 
-/**
- * Internal visual token bundle resolved per [ShizukuState] variant.
- * Kept private to this file as it is not part of the public component API.
- *
- * @property icon Icon representing the current Shizuku status.
- * @property iconColor Tint applied to the status icon.
- * @property containerColor Background colour of the icon surface.
- * @property title Primary status label shown to the user.
- * @property description Supplementary detail message for the status.
- */
-private data class ShizukuStatusConfig(
-    val icon: ImageVector,
-    val iconColor: Color,
-    val containerColor: Color,
-    val title: String,
-    val description: String
-)
-
+@Preview(widthDp = 390)
+@Composable
+private fun ShizukuStatusCardPreview() = AppBoosterTheme(darkTheme = false) {
+    Surface {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ShizukuStatusCard(ShizukuState.Ready)
+            ShizukuStatusCard(ShizukuState.NotRunning)
+        }
+    }
+}

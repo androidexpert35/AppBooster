@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_heading">Impostazioni</string>
+    <string name="settings_back">Indietro</string>
+
+    <string name="settings_shizuku_ready_title">Shizuku è pronto</string>
+    <string name="settings_shizuku_ready_body">OptiDroid può ottimizzare le tue app</string>
+    <string name="settings_shizuku_missing_title">Shizuku non è installato</string>
+    <string name="settings_shizuku_missing_body">Installalo per permettere a OptiDroid di ottimizzare le app</string>
+    <string name="settings_shizuku_stopped_title">Shizuku non è attivo</string>
+    <string name="settings_shizuku_stopped_body">Apri Shizuku, avvia il servizio e torna qui</string>
+    <string name="settings_shizuku_permission_title">Manca l’autorizzazione</string>
+    <string name="settings_shizuku_permission_body">Consenti OptiDroid nell’app Shizuku</string>
+    <string name="settings_shizuku_error_title">Shizuku non risponde</string>
+
+    <string name="settings_mode_section">Modalità di ottimizzazione</string>
+    <string name="settings_mode_speed_title">Speed profile</string>
+    <string name="settings_mode_speed_body">Compila quello che usi davvero. Più veloce.</string>
+    <string name="settings_mode_full_title">Completa</string>
+    <string name="settings_mode_full_body">Compila tutto. Richiede più tempo, ma le app vanno al massimo.</string>
+
+    <string name="settings_heat_section">Calore e notifiche</string>
+    <string name="settings_pause_hot_title">Pausa se scotta</string>
+    <string name="settings_pause_hot_body">Riprende quando si è raffreddato</string>
+    <string name="settings_heat_reminder_title">Promemoria sul calore</string>
+    <string name="settings_heat_reminder_body">Compare prima di ogni avvio</string>
+    <string name="settings_notify_done_title">Avvisami alla fine</string>
+    <string name="settings_notify_done_body">Una sola notifica, quando ha finito</string>
+
+    <string name="settings_faq_section">Buono a sapersi</string>
+    <string name="settings_faq_warm_question">Perché il telefono si scalda?</string>
+    <string name="settings_faq_warm_answer">Compilare le app impegna molto il processore. Poco dopo la fine il telefono si raffredda da solo.</string>
+    <string name="settings_faq_meanwhile_question">Posso usare il telefono nel frattempo?</string>
+    <string name="settings_faq_meanwhile_answer">Sì, lavora in background. Giochi e videochiamate lo rallentano e aumentano il calore.</string>
+    <string name="settings_faq_data_question">Tocca le mie app o i miei dati?</string>
+    <string name="settings_faq_data_answer">No. App, account e file restano come sono. Cambia solo il codice che Android compila a partire dalle app.</string>
+    <string name="settings_faq_again_question">Quando conviene rifarlo?</string>
+    <string name="settings_faq_again_answer">Dopo un aggiornamento di sistema, o quando hai installato o aggiornato tante app.</string>
+
+    <string name="settings_about_section">Informazioni</string>
+    <string name="settings_version">Versione</string>
+    <string name="settings_activity_log">Registro attività</string>
+    <string name="settings_source_code">Codice sorgente su GitHub</string>
+    <string name="settings_no_browser">Nessuna app può aprire questo link</string>
+</resources>
