@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single colour rocket for themed icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="40"
+        android:scaleX="0.88"
+        android:scaleY="0.88">
+        <path
+            android:pathData="M47,72.5H61C64.6,79 60.5,85.5 55.2,91.4A1.8,1.8 0 0 1 52.8,91.4C47.5,85.5 43.4,79 47,72.5z"
+            android:fillColor="#FF000000"
+            android:fillType="evenOdd" />
+        <path
+            android:pathData="M72.2,57C79,61 82,68 79.5,77C75.5,73 71.5,71 67.4,70.2C70,66 71.8,61.5 72.2,57zM35.8,57C29,61 26,68 28.5,77C32.5,73 36.5,71 40.6,70.2C38,66 36.2,61.5 35.8,57z"
+            android:fillColor="#FF000000"
+            android:fillType="evenOdd" />
+        <path
+            android:pathData="M54,19C65,27 71,39 71,51C71,59 68.5,65 65,70H43C39.5,65 37,59 37,51C37,39 43,27 54,19zM44,49a10,10 0 1,0 20,0a10,10 0 1,0 -20,0zM49.04,54.89A6.8,6.8 0 0 1 61.65,49.79zM51.01,50.9a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0zM55.84,48.95a0.95,0.95 0 1,0 1.9,0a0.95,0.95 0 1,0 -1.9,0z"
+            android:fillColor="#FF000000"
+            android:fillType="evenOdd" />
+        <path
+            android:pathData="M49.73,48.57L46.97,46.55M56.77,45.72L57.36,42.36"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
