@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="optimization_notification_channel_name">Ottimizzazione</string>
+    <string name="optimization_notification_channel_description">Avanzamento dell’ottimizzazione e del controllo delle app</string>
+    <string name="optimization_notification_preparing">Preparazione…</string>
+    <string name="optimization_notification_stop">Ferma</string>
+</resources>

@@ -23,6 +23,13 @@
     -->
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
+        <!-- Shizuku-compatible fork with its own package name and permission. -->
+        <package android:name="com.churan.shizako" />
+        <!-- Launchable apps: icons/labels in the UI and fallback when `pm list packages` fails. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -58,6 +65,7 @@
         <activity
             android:name=".presentation.activity.MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:label="@string/app_name"
             android:theme="@style/Theme.AppBooster">
             <intent-filter>

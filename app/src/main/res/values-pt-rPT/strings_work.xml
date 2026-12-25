@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_cooling_down">A arrefecer, continua já a seguir</string>
+    <string name="done_notification_channel_name">Otimização concluída</string>
+    <string name="done_notification_title">As suas apps estão prontas</string>
+    <plurals name="done_notification_text">
+        <item quantity="one">%d app otimizada</item>
+        <item quantity="many">%d apps otimizadas</item>
+        <item quantity="other">%d apps otimizadas</item>
+    </plurals>
+</resources>

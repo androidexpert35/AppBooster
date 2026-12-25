@@ -1,76 +1,77 @@
 package com.tony.appbooster.presentation.screen.shizuku
 
-import android.content.res.Configuration
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.tony.appbooster.R
 import com.tony.appbooster.domain.model.shizuku.ShizukuState
-import com.tony.appbooster.presentation.screen.shizuku.components.CheckingStatusCard
-import com.tony.appbooster.presentation.screen.shizuku.components.GrantPermissionCard
-import com.tony.appbooster.presentation.screen.shizuku.components.InstallShizukuCard
-import com.tony.appbooster.presentation.screen.shizuku.components.ReadyCard
-import com.tony.appbooster.presentation.screen.shizuku.components.SetupProgressIndicator
-import com.tony.appbooster.presentation.screen.shizuku.components.ShizukuHeroSection
-import com.tony.appbooster.presentation.screen.shizuku.components.StartServiceCard
-import com.tony.appbooster.presentation.tools.isTabletLayout
+import com.tony.appbooster.presentation.tools.shizukuStartCommand
+import com.tony.appbooster.presentation.ui.components.ExpressiveScreen
+import com.tony.appbooster.presentation.ui.components.PrimaryButton
+import com.tony.appbooster.presentation.ui.components.RocketPhase
+import com.tony.appbooster.presentation.ui.components.RoundIconButton
+import com.tony.appbooster.presentation.ui.components.ScreenHeader
 import com.tony.appbooster.presentation.ui.theme.AppBoosterTheme
 import com.tony.appbooster.presentation.viewmodel.shizuku.ShizukuSetupStep
 import com.tony.appbooster.presentation.viewmodel.shizuku.ShizukuSetupUiModel
 import com.tony.appbooster.presentation.viewmodel.shizuku.ShizukuSetupViewModel
+import kotlinx.coroutines.delay
+
+private val SceneSize = 294.dp
+private val CompactSceneSize = 224.dp
 
 /**
- * Shizuku setup screen that guides users through enabling Shizuku for privileged operations.
- *
- * Follows Material Design 3 Expressive guidelines with a large hero section,
- * animated step transitions, clear progress indication, and prominent CTAs.
- * On tablet-class screens the layout splits into two columns: the left column
- * shows the hero illustration and progress indicator, the right column shows
- * the current step card.
+ * First-run setup: install Shizuku, start it and allow OptiDroid, one step at a time. The rocket
+ * gains a part at each step.
  *
  * @param viewModel ViewModel providing UI state and event callbacks.
  * @param onSetupComplete Called once all Shizuku prerequisites are satisfied.
@@ -90,11 +91,9 @@ fun ShizukuSetupScreen(
         }
     }
 
-    // Navigate away after the success animation settles
     LaunchedEffect(uiState.shizukuState) {
         if (uiState.shizukuState == ShizukuState.Ready) {
-            // Small delay for the success animation
-            kotlinx.coroutines.delay(800)
+            delay(uiState.completionDelayMillis)
             onSetupComplete()
         }
     }
@@ -108,7 +107,6 @@ fun ShizukuSetupScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShizukuSetupContent(
     uiState: ShizukuSetupUiModel,
@@ -117,290 +115,194 @@ private fun ShizukuSetupContent(
     onRequestPermissionClicked: () -> Unit,
     onRefreshClicked: () -> Unit
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val setupStep = remember(uiState.shizukuState) { uiState.shizukuState.toSetupStep() }
-    val isTablet = isTabletLayout()
+    val step = uiState.step
+    val error = (uiState.shizukuState as? ShizukuState.Error)?.takeIf { step == ShizukuSetupStep.GRANT_PERMISSION }
+    val phase = when (step) {
+        ShizukuSetupStep.INSTALL_SHIZUKU -> RocketPhase.SETUP_INSTALL
+        ShizukuSetupStep.START_SERVICE -> RocketPhase.SETUP_START
+        ShizukuSetupStep.GRANT_PERMISSION -> RocketPhase.SETUP_ALLOW
+        ShizukuSetupStep.CHECK_STATUS, ShizukuSetupStep.READY -> RocketPhase.READY
+    }
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            LargeTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.shizuku_setup_title),
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                actions = {
-                    IconButton(
-                        onClick = onRefreshClicked,
-                        enabled = !uiState.isCheckingState
-                    ) {
-                        if (uiState.isCheckingState) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Rounded.Refresh,
-                                contentDescription = stringResource(R.string.shizuku_refresh_status_cd)
-                            )
-                        }
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surface
-                )
+    ExpressiveScreen(
+        phase = phase,
+        sceneSize = if (step == ShizukuSetupStep.START_SERVICE) CompactSceneSize else SceneSize,
+        header = {
+            ScreenHeader(
+                title = stringResource(R.string.app_name),
+                trailing = {
+                    RoundIconButton(Icons.Rounded.Refresh, stringResource(R.string.setup_refresh), onRefreshClicked)
+                }
             )
+        },
+        actions = {
+            when {
+                error != null -> PrimaryButton(stringResource(R.string.setup_error_action), onRefreshClicked)
+                step == ShizukuSetupStep.INSTALL_SHIZUKU ->
+                    PrimaryButton(stringResource(R.string.setup_install_action), onInstallClicked)
+                step == ShizukuSetupStep.START_SERVICE ->
+                    PrimaryButton(stringResource(R.string.setup_start_action), onOpenShizukuClicked)
+                step == ShizukuSetupStep.GRANT_PERMISSION ->
+                    PrimaryButton(stringResource(R.string.setup_allow_action), onRequestPermissionClicked)
+            }
         }
-    ) { padding ->
-        if (isTablet) {
-            ShizukuSetupTabletLayout(
-                uiState = uiState,
-                setupStep = setupStep,
-                onInstallClicked = onInstallClicked,
-                onOpenShizukuClicked = onOpenShizukuClicked,
-                onRequestPermissionClicked = onRequestPermissionClicked,
-                onRefreshClicked = onRefreshClicked,
-                modifier = Modifier.padding(padding)
-            )
-        } else {
-            ShizukuSetupPhoneLayout(
-                uiState = uiState,
-                setupStep = setupStep,
-                onInstallClicked = onInstallClicked,
-                onOpenShizukuClicked = onOpenShizukuClicked,
-                onRequestPermissionClicked = onRequestPermissionClicked,
-                onRefreshClicked = onRefreshClicked,
-                modifier = Modifier.padding(padding)
-            )
+    ) {
+        when {
+            error != null -> StepTexts(stringResource(R.string.setup_error_title), error.message)
+            step == ShizukuSetupStep.INSTALL_SHIZUKU -> {
+                StepSegments(current = 0)
+                StepTexts(stringResource(R.string.setup_install_title), stringResource(R.string.setup_install_body))
+            }
+            step == ShizukuSetupStep.START_SERVICE -> {
+                StepSegments(current = 1)
+                StepTexts(stringResource(R.string.setup_start_title), stringResource(R.string.setup_start_body))
+                val packageManager = LocalContext.current.packageManager
+                CommandCard(remember(packageManager) { shizukuStartCommand(packageManager) })
+            }
+            step == ShizukuSetupStep.GRANT_PERMISSION -> {
+                StepSegments(current = 2)
+                StepTexts(stringResource(R.string.setup_allow_title), stringResource(R.string.setup_allow_body))
+            }
         }
     }
 }
 
 /**
- * Phone layout: hero, progress indicator, and step card stacked in a single scrollable column.
+ * Install / Start / Allow progress: finished steps are ticked, the current one is a pill.
+ *
+ * @param current Index of the step the user is on.
  */
 @Composable
-private fun ShizukuSetupPhoneLayout(
-    uiState: ShizukuSetupUiModel,
-    setupStep: ShizukuSetupStep,
-    onInstallClicked: () -> Unit,
-    onOpenShizukuClicked: () -> Unit,
-    onRequestPermissionClicked: () -> Unit,
-    onRefreshClicked: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
-    ) {
-        ShizukuHeroSection(step = setupStep)
-        SetupProgressIndicator(step = setupStep)
-        ShizukuStepCardAnimated(
-            uiState = uiState,
-            setupStep = setupStep,
-            onInstallClicked = onInstallClicked,
-            onOpenShizukuClicked = onOpenShizukuClicked,
-            onRequestPermissionClicked = onRequestPermissionClicked,
-            onRefreshClicked = onRefreshClicked
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-    }
-}
-
-/**
- * Tablet two-column layout:
- * - Left column (45%): hero illustration centred vertically + progress indicator pinned to bottom.
- * - Right column (55%): animated step card scrollable independently.
- */
-@Composable
-private fun ShizukuSetupTabletLayout(
-    uiState: ShizukuSetupUiModel,
-    setupStep: ShizukuSetupStep,
-    onInstallClicked: () -> Unit,
-    onOpenShizukuClicked: () -> Unit,
-    onRequestPermissionClicked: () -> Unit,
-    onRefreshClicked: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxSize(),
-        horizontalArrangement = Arrangement.spacedBy(0.dp)
-    ) {
-        // ── Left column: Hero + Progress ────────────────────────────────────
-        Column(
-            modifier = Modifier
-                .weight(0.42f)
-                .fillMaxHeight()
-                .padding(start = 32.dp, end = 16.dp, top = 24.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Hero section centred in the remaining vertical space
-            Box(
+private fun StepSegments(current: Int) {
+    val names = listOf(R.string.setup_step_install, R.string.setup_step_start, R.string.setup_step_allow)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        names.forEachIndexed { index, name ->
+            val done = index < current
+            val now = index == current
+            val scheme = MaterialTheme.colorScheme
+            val container by animateColorAsState(
+                when {
+                    now -> scheme.tertiaryContainer
+                    done -> scheme.secondaryContainer
+                    else -> scheme.surfaceContainer
+                },
+                label = "segment"
+            )
+            val radius by animateDpAsState(
+                if (now) 22.dp else 12.dp,
+                spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow),
+                label = "segmentCorner"
+            )
+            val state = stringResource(
+                when {
+                    done -> R.string.setup_step_done_state
+                    now -> R.string.setup_step_current_state
+                    else -> R.string.setup_step_next_state
+                }
+            )
+            Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center
+                    .fillMaxHeight()
+                    .heightIn(min = 44.dp)
+                    .semantics(mergeDescendants = true) { stateDescription = state },
+                shape = RoundedCornerShape(radius.coerceAtLeast(0.dp)),
+                color = container,
+                contentColor = when {
+                    now -> scheme.onTertiaryContainer
+                    done -> scheme.onSecondaryContainer
+                    else -> scheme.onSurfaceVariant
+                }
             ) {
-                ShizukuHeroSection(step = setupStep)
+                Row(
+                    Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (done) Icon(Icons.Rounded.Check, null, Modifier.size(16.dp))
+                    Text(stringResource(name), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                }
             }
-
-            // Progress indicator pinned to the bottom of the left column
-            SetupProgressIndicator(step = setupStep)
-            Spacer(Modifier.height(8.dp))
-        }
-
-        VerticalDivider(
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(vertical = 24.dp),
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant
-        )
-
-        // ── Right column: Step card ─────────────────────────────────────────
-        Column(
-            modifier = Modifier
-                .weight(0.58f)
-                .fillMaxHeight()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 32.dp, top = 24.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.Top
-        ) {
-            ShizukuStepCardAnimated(
-                uiState = uiState,
-                setupStep = setupStep,
-                onInstallClicked = onInstallClicked,
-                onOpenShizukuClicked = onOpenShizukuClicked,
-                onRequestPermissionClicked = onRequestPermissionClicked,
-                onRefreshClicked = onRefreshClicked
-            )
         }
     }
 }
 
-/**
- * Animated step card that transitions between wizard steps with a slide+fade effect.
- * Shared between phone and tablet layouts.
- *
- * @param uiState Current setup UI state.
- * @param setupStep Current wizard step derived from [uiState].
- */
 @Composable
-private fun ShizukuStepCardAnimated(
-    uiState: ShizukuSetupUiModel,
-    setupStep: ShizukuSetupStep,
-    onInstallClicked: () -> Unit,
-    onOpenShizukuClicked: () -> Unit,
-    onRequestPermissionClicked: () -> Unit,
-    onRefreshClicked: () -> Unit
-) {
-    AnimatedContent(
-        targetState = setupStep,
-        transitionSpec = {
-            (slideInVertically { it / 4 } + fadeIn()) togetherWith
-                    (slideOutVertically { -it / 4 } + fadeOut())
-        },
-        label = "step_content"
-    ) { step ->
-        when (step) {
-            ShizukuSetupStep.CHECK_STATUS -> CheckingStatusCard(
-                isChecking = uiState.isCheckingState,
-                error = (uiState.shizukuState as? ShizukuState.Error)?.message,
-                onRetry = onRefreshClicked
+private fun ColumnScope.StepTexts(title: String, body: String) {
+    Text(
+        title,
+        Modifier.padding(top = 22.dp).semantics { heading() },
+        style = MaterialTheme.typography.headlineLarge
+    )
+    Text(
+        body,
+        Modifier.padding(top = 8.dp),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+/** The adb command with a button that copies it. */
+@Composable
+private fun CommandCard(command: String) {
+    val context = LocalContext.current
+    var copied by rememberSaveable { mutableStateOf(false) }
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 4.dp)) {
+            Text(
+                command,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 20.sp)
             )
-            ShizukuSetupStep.INSTALL_SHIZUKU -> InstallShizukuCard(
-                onInstallClicked = onInstallClicked
-            )
-            ShizukuSetupStep.START_SERVICE -> StartServiceCard(
-                onOpenShizukuClicked = onOpenShizukuClicked
-            )
-            ShizukuSetupStep.GRANT_PERMISSION -> GrantPermissionCard(
-                onGrantClicked = onRequestPermissionClicked,
-                isRequesting = uiState.isCheckingState
-            )
-            ShizukuSetupStep.READY -> ReadyCard()
+            TextButton(
+                onClick = {
+                    context.getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("adb", command))
+                    copied = true
+                },
+                // The explicit width replaces the default one, which would push the text off the left edge.
+                modifier = Modifier.defaultMinSize(minWidth = 1.dp, minHeight = 48.dp),
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text(
+                    stringResource(if (copied) R.string.setup_copied else R.string.setup_copy),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
         }
     }
 }
 
-/** Maps the current [ShizukuState] to the visual step shown in the setup wizard. */
-private fun ShizukuState.toSetupStep(): ShizukuSetupStep {
-    return when (this) {
-        ShizukuState.NotInstalled -> ShizukuSetupStep.INSTALL_SHIZUKU
-        ShizukuState.NotRunning -> ShizukuSetupStep.START_SERVICE
-        ShizukuState.PermissionRequired -> ShizukuSetupStep.GRANT_PERMISSION
-        ShizukuState.Ready -> ShizukuSetupStep.READY
-        is ShizukuState.Error -> ShizukuSetupStep.CHECK_STATUS
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Previews
-// ─────────────────────────────────────────────────────────────────────────────
-
-@Preview(name = "Install – Light")
-@Preview(name = "Install – Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun ShizukuSetupInstallPreview() {
-    AppBoosterTheme {
-        ShizukuSetupContent(
-            uiState = ShizukuSetupUiModel(shizukuState = ShizukuState.NotInstalled),
-            onInstallClicked = {},
-            onOpenShizukuClicked = {},
-            onRequestPermissionClicked = {},
-            onRefreshClicked = {}
-        )
-    }
+private fun SetupPreview(state: ShizukuState, darkTheme: Boolean = true) = AppBoosterTheme(darkTheme = darkTheme) {
+    ShizukuSetupContent(
+        uiState = ShizukuSetupUiModel(shizukuState = state, isFirstCheckDone = true),
+        onInstallClicked = {},
+        onOpenShizukuClicked = {},
+        onRequestPermissionClicked = {},
+        onRefreshClicked = {}
+    )
 }
 
-@Preview(name = "Start Service")
+@Preview(name = "Install, dark", widthDp = 390, heightDp = 844)
 @Composable
-private fun ShizukuSetupStartServicePreview() {
-    AppBoosterTheme {
-        ShizukuSetupContent(
-            uiState = ShizukuSetupUiModel(shizukuState = ShizukuState.NotRunning),
-            onInstallClicked = {},
-            onOpenShizukuClicked = {},
-            onRequestPermissionClicked = {},
-            onRefreshClicked = {}
-        )
-    }
-}
+private fun InstallPreview() = SetupPreview(ShizukuState.NotInstalled)
 
-@Preview(name = "Grant Permission")
+@Preview(name = "Start, dark", widthDp = 390, heightDp = 844)
 @Composable
-private fun ShizukuSetupPermissionPreview() {
-    AppBoosterTheme {
-        ShizukuSetupContent(
-            uiState = ShizukuSetupUiModel(shizukuState = ShizukuState.PermissionRequired),
-            onInstallClicked = {},
-            onOpenShizukuClicked = {},
-            onRequestPermissionClicked = {},
-            onRefreshClicked = {}
-        )
-    }
-}
+private fun StartPreview() = SetupPreview(ShizukuState.NotRunning)
 
-@Preview(name = "Ready")
+@Preview(name = "Allow, dark", widthDp = 390, heightDp = 844)
 @Composable
-private fun ShizukuSetupReadyPreview() {
-    AppBoosterTheme {
-        ShizukuSetupContent(
-            uiState = ShizukuSetupUiModel(shizukuState = ShizukuState.Ready),
-            onInstallClicked = {},
-            onOpenShizukuClicked = {},
-            onRequestPermissionClicked = {},
-            onRefreshClicked = {}
-        )
-    }
-}
+private fun AllowPreview() = SetupPreview(ShizukuState.PermissionRequired)
 
+@Preview(name = "Allow, light", widthDp = 390, heightDp = 844)
+@Composable
+private fun AllowLightPreview() = SetupPreview(ShizukuState.PermissionRequired, darkTheme = false)
+
+@Preview(name = "Start, short screen", widthDp = 390, heightDp = 600)
+@Composable
+private fun StartShortPreview() = SetupPreview(ShizukuState.NotRunning)

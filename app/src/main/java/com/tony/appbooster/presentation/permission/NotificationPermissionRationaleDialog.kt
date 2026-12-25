@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.tony.appbooster.presentation.ui.theme.DesignScale
 import androidx.compose.ui.res.stringResource
 import com.tony.appbooster.R
 
@@ -25,25 +26,30 @@ fun NotificationPermissionRationaleDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(
-                text = stringResource(R.string.notification_permission_rationale_title),
-                style = MaterialTheme.typography.titleLarge
-            )
+            // Dialogs restore the system density, so each slot needs the design scale again.
+            DesignScale {
+                Text(
+                    text = stringResource(R.string.notification_permission_rationale_title),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
         },
         text = {
-            Text(
-                text = stringResource(R.string.notification_permission_rationale_message),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            DesignScale {
+                Text(
+                    text = stringResource(R.string.notification_permission_rationale_message),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.action_allow))
+            DesignScale {
+                TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_allow)) }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_not_now))
+            DesignScale {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_not_now)) }
             }
         }
     )

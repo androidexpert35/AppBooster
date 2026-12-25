@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_settings">Settings</string>
+
+    <!-- Home -->
+    <plurals name="dash_ready_title">
+        <item quantity="one">%d app ready\nfor launch</item>
+        <item quantity="other">%d apps ready\nfor launch</item>
+    </plurals>
+    <string name="dash_last_today">Last optimized today</string>
+    <string name="dash_last_yesterday">Last optimized yesterday</string>
+    <plurals name="dash_last_days">
+        <item quantity="one">Last optimized %d day ago</item>
+        <item quantity="other">Last optimized %d days ago</item>
+    </plurals>
+    <string name="dash_tile_to_do">To do</string>
+    <string name="dash_tile_optimized">Optimized</string>
+    <string name="dash_tile_rarely_used">Rarely used</string>
+    <string name="dash_mode_profile">Speed profile</string>
+    <string name="dash_mode_full">Full</string>
+    <string name="dash_mode_profile_hint">Compiles what you actually use. Quicker.</string>
+    <string name="dash_mode_full_hint">Compiles everything. Takes longer, runs fastest.</string>
+    <string name="dash_launch">Launch</string>
+
+    <string name="dash_all_done_title">Everything’s optimized</string>
+    <string name="dash_all_done_body">There’s nothing left to do. Come back after a system update or a round of app updates.</string>
+    <string name="dash_reoptimize_all">Re-optimize all</string>
+
+    <string name="dash_analyzing_title">Checking your apps</string>
+    <string name="dash_analyzing_preparing">Listing installed apps…</string>
+    <plurals name="dash_count_of_apps">
+        <item quantity="one">%1$d of %2$d app</item>
+        <item quantity="other">%1$d of %2$d apps</item>
+    </plurals>
+    <string name="dash_cancel">Cancel</string>
+
+    <string name="dash_unchecked_title">Let’s check your apps</string>
+    <string name="dash_unchecked_body">See which apps would benefit before launching.</string>
+    <string name="dash_check_again">Check again</string>
+    <string name="dash_check_apps">Check apps</string>
+
+    <!-- Heat warning -->
+    <string name="dash_heat_title">Your phone may get warm</string>
+    <string name="dash_heat_body">Optimizing keeps the processor working hard for several minutes. Some heat and battery use is normal.</string>
+    <string name="dash_heat_advice">It stays cooler off the charger, and with no game or video call running.</string>
+    <string name="dash_heat_pause_title">Pause if it gets too hot</string>
+    <string name="dash_heat_pause_body">Carries on once it cools down</string>
+    <string name="dash_heat_hide">Don’t show this again</string>
+    <string name="dash_not_now">Not now</string>
+    <string name="dash_heat_close">Close</string>
+
+    <!-- Running -->
+    <string name="dash_percent">%d%%</string>
+    <string name="dash_compiling_now">Compiling now</string>
+    <string name="dash_preparing_title">Getting ready</string>
+    <string name="dash_preparing_body">The first app starts in a moment</string>
+    <string name="dash_cooling_title">Cooling down</string>
+    <string name="dash_cooling_body">Starts again by itself in a moment</string>
+    <string name="dash_time_about">About %d min</string>
+    <string name="dash_time_estimating">Estimating…</string>
+    <string name="dash_time_left">Time left</string>
+    <string name="dash_temperature">Temperature</string>
+    <string name="dash_temp_normal">Normal</string>
+    <string name="dash_temp_warm">Warm</string>
+    <string name="dash_temp_hot">Hot</string>
+    <string name="dash_temp_paused">Hot, paused</string>
+    <string name="dash_tip_title">While you wait</string>
+    <string name="dash_next_tip">Next tip</string>
+    <string-array name="dash_tips">
+        <item>You can leave the app. It keeps going in the background.</item>
+        <item>Android usually does this overnight, a few apps at a time.</item>
+        <item>Your data isn’t touched. Only the compiled code changes.</item>
+        <item>Worth repeating after a system update.</item>
+    </string-array>
+    <string name="dash_stop_here">Stop here</string>
+
+    <!-- Outcome -->
+    <plurals name="dash_done_title">
+        <item quantity="one">%d app optimized</item>
+        <item quantity="other">All %d apps optimized</item>
+    </plurals>
+    <plurals name="dash_done_partial_title">
+        <item quantity="one">%1$d of %2$d app optimized</item>
+        <item quantity="other">%1$d of %2$d apps optimized</item>
+    </plurals>
+    <plurals name="dash_done_body">
+        <item quantity="one">It now opens from compiled code instead of being translated as it runs.</item>
+        <item quantity="other">They now open from compiled code instead of being translated as they run.</item>
+    </plurals>
+    <plurals name="dash_stopped_title">
+        <item quantity="one">Stopped at %1$d of %2$d</item>
+        <item quantity="other">Stopped at %1$d of %2$d</item>
+    </plurals>
+    <string name="dash_stopped_body">Apps finished so far stay optimized. You can pick up the rest any time.</string>
+    <string name="dash_stopped_body_nothing_left">Apps finished so far stay optimized.</string>
+    <string name="dash_failed_title">The run didn’t finish</string>
+    <string name="dash_failed_body">Something went wrong. Check that Shizuku is running, then try again.</string>
+    <plurals name="dash_failed_apps">
+        <item quantity="one">%d app couldn’t be optimized.</item>
+        <item quantity="other">%d apps couldn’t be optimized.</item>
+    </plurals>
+    <string name="dash_tile_skipped">Skipped</string>
+    <string name="dash_tile_time">Time taken</string>
+    <string name="dash_minutes">%d min</string>
+    <string name="dash_done">Done</string>
+    <string name="dash_continue">Continue</string>
+    <string name="dash_try_again">Try again</string>
+</resources>

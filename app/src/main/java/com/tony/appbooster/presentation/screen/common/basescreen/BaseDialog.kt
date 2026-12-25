@@ -25,6 +25,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.tony.appbooster.R
 import com.tony.appbooster.presentation.tools.AppBasePreview
+import com.tony.appbooster.presentation.ui.theme.DesignScale
 import com.tony.appbooster.presentation.ui.theme.paddingLarge
 import com.tony.appbooster.presentation.ui.theme.paddingMedium
 import com.tony.appbooster.presentation.ui.theme.paddingSSmall
@@ -62,84 +63,87 @@ fun BaseDialog(
         onDismissRequest = onDismissRequest,
         properties = properties
     ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(paddingMedium),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = paddingSSmall)
-        ) {
-            Column(
-                modifier = Modifier.padding(paddingLarge),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(paddingMedium)
+        // Dialogs restore the system density.
+        DesignScale {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(paddingMedium),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = paddingSSmall)
             ) {
-                // Optional Icon
-                icon?.let {
-                    Icon(
-                        imageVector = it,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(paddingXLarge)
-                    )
-                }
-
-                // Title
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
-                )
-
-                // Message
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = paddingSSmall)
-                )
-
-                // Action Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(paddingSmall, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.padding(paddingLarge),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(paddingMedium)
                 ) {
-                    // Dismiss Button (Optional)
-                    if (dismissButtonText != null && onCancel != null) {
-                        TextButton(
-                            onClick = {
-                                onCancel()
-                                onDismissRequest()
-                            }
-                        ) {
-                            Text(text = dismissButtonText)
-                        }
+                    // Optional Icon
+                    icon?.let {
+                        Icon(
+                            imageVector = it,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(paddingXLarge)
+                        )
                     }
 
-                    if (retryButtonText != null && onRetry != null) {
-                        TextButton(
-                            onClick = {
-                                onRetry()
-                                onDismissRequest()
-                            }
-                        ) {
-                            Text(text = retryButtonText)
-                        }
-                    }
+                    // Title
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
 
-                    FilledTonalButton(
-                        onClick = {
-                            onConfirm()
-                            onDismissRequest()
-                        }
+                    // Message
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = paddingSSmall)
+                    )
+
+                    // Action Buttons
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(paddingSmall, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = confirmButtonText)
+                        // Dismiss Button (Optional)
+                        if (dismissButtonText != null && onCancel != null) {
+                            TextButton(
+                                onClick = {
+                                    onCancel()
+                                    onDismissRequest()
+                                }
+                            ) {
+                                Text(text = dismissButtonText)
+                            }
+                        }
+
+                        if (retryButtonText != null && onRetry != null) {
+                            TextButton(
+                                onClick = {
+                                    onRetry()
+                                    onDismissRequest()
+                                }
+                            ) {
+                                Text(text = retryButtonText)
+                            }
+                        }
+
+                        FilledTonalButton(
+                            onClick = {
+                                onConfirm()
+                                onDismissRequest()
+                            }
+                        ) {
+                            Text(text = confirmButtonText)
+                        }
                     }
                 }
             }

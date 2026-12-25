@@ -194,5 +194,36 @@ class DexoptStatusParserTest {
         assertNull(DexoptStatusParser.parseCompilerFilterFromLine("packageflags=[ SYSTEM HAS_CODE ]"))
         assertNull(DexoptStatusParser.parseCompilerFilterFromLine("userId=1000"))
     }
-}
 
+    @Test
+    fun `packages listed without code files are codeless`() {
+        val dump = """
+            |Dexopt state:
+            |  [com.theme.overlay]
+            |  [com.real.app]
+            |    path: /data/app/base.apk
+            |      arm64: [status=speed] [reason=cmdline] [primary-abi]
+            |  [com.last.overlay]
+        """.trimMargin()
+
+        assertEquals(setOf("com.theme.overlay", "com.last.overlay"), DexoptStatusParser.parseCodelessPackages(dump))
+    }
+
+    @Test
+    fun `an instruction set line does not count as code`() {
+        val dump = """
+            |  [com.theme.overlay]
+            |    Instruction Set: arm64
+            |  [com.real.app]
+            |    Instruction Set: arm64
+            |      path: /data/app/base.apk
+        """.trimMargin()
+
+        assertEquals(setOf("com.theme.overlay"), DexoptStatusParser.parseCodelessPackages(dump))
+    }
+
+    @Test
+    fun `an unknown dump format drops nothing`() {
+        assertEquals(emptySet<String>(), DexoptStatusParser.parseCodelessPackages("  [com.a]\n  [com.b]"))
+    }
+}

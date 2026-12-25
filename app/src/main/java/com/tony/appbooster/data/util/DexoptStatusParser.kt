@@ -99,5 +99,33 @@ internal object DexoptStatusParser {
             else -> null
         }
     }
-}
 
+    /**
+     * Finds the packages listed without any code file, which contain only resources.
+     *
+     * @param dump Raw output of `dumpsys package dexopt`.
+     * @return Names of those packages; empty when the dump lists no code file at all, because
+     *         then its format is unknown.
+     */
+    fun parseCodelessPackages(dump: String): Set<String> {
+        val codeless = mutableSetOf<String>()
+        var hasPaths = false
+        var current: String? = null
+        dump.lineSequence().forEach { line ->
+            val header = PACKAGE_HEADER.matchEntire(line)
+            when {
+                header != null -> current = header.groupValues[1].also(codeless::add)
+                // Android 8 may print this under every package, with or without code.
+                line.trimStart().startsWith("Instruction Set:") -> Unit
+                line.isNotBlank() -> {
+                    current?.let(codeless::remove)
+                    if (line.trimStart().startsWith("path:")) hasPaths = true
+                }
+            }
+        }
+        return if (hasPaths) codeless else emptySet()
+    }
+
+    /** A line holding only a package name in brackets. */
+    private val PACKAGE_HEADER = Regex("""\s*\[([A-Za-z0-9_.]+)]\s*""")
+}

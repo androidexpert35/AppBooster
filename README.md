@@ -71,24 +71,26 @@
 - **Automatic permission handling** with clear status indicators
 
 ### 🎨 Beautiful Material 3 UI
-- **Material Design 3 Expressive** with dynamic color theming
+- **Material Design 3 Expressive** with an animated rocket that follows every step
 - **Smooth 60fps animations** on all state transitions
-- **Dark mode support** out of the box
+- **Light and dark themes** that follow the system
 - **Localization ready** (English & Italian)
 
 ---
 
 ## 📱 Screenshots
 
-> *Coming soon — PRs welcome!*
-
-<!-- 
 <p align="center">
-  <img src="docs/screenshots/shizuku_setup.png" width="250"/>
-  <img src="docs/screenshots/dashboard.png" width="250"/>
-  <img src="docs/screenshots/settings.png" width="250"/>
+  <img src="docs/screenshots/01-ready.png" width="200" alt="Dashboard with apps ready to optimize"/>
+  <img src="docs/screenshots/02-running.png" width="200" alt="Optimization in progress"/>
+  <img src="docs/screenshots/03-done.png" width="200" alt="Optimization completed"/>
+  <img src="docs/screenshots/04-heat.png" width="200" alt="Heat reminder shown before a launch"/>
 </p>
--->
+<p align="center">
+  <img src="docs/screenshots/06-setup.png" width="200" alt="Guided Shizuku setup"/>
+  <img src="docs/screenshots/05-settings.png" width="200" alt="Settings"/>
+  <img src="docs/screenshots/07-log.png" width="200" alt="Activity log"/>
+</p>
 
 ---
 

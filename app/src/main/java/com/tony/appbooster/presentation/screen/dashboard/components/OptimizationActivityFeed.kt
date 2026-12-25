@@ -317,6 +317,17 @@ private fun ActivityLogItem(entry: OptimizationLogEntry) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            // Show the cause of general failures so users can act on it or report it.
+            val errorDetail = entry.detail
+            if (entry.type == LogEntryType.ERROR && entry.packageName == null && !errorDetail.isNullOrBlank()) {
+                Text(
+                    text = errorDetail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
 
         // Success indicator for optimized apps

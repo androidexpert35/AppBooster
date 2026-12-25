@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_refresh">Refresh status</string>
+
+    <string name="setup_step_install">Install</string>
+    <string name="setup_step_start">Start</string>
+    <string name="setup_step_allow">Allow</string>
+    <string name="setup_step_done_state">Done</string>
+    <string name="setup_step_current_state">Current step</string>
+    <string name="setup_step_next_state">Not done yet</string>
+
+    <string name="setup_install_title">Install Shizuku</string>
+    <string name="setup_install_body">A free, open-source app that lets OptiDroid run Android’s own compiler. No root needed.</string>
+    <string name="setup_install_action">Get Shizuku</string>
+
+    <string name="setup_start_title">Start Shizuku</string>
+    <string name="setup_start_body">It’s installed, but not running yet. Open it and start the service, or run this from a computer:</string>
+    <string name="setup_start_action">Open Shizuku</string>
+    <string name="setup_copy">Copy</string>
+    <string name="setup_copied">Copied</string>
+
+    <string name="setup_allow_title">Allow OptiDroid</string>
+    <string name="setup_allow_body">Shizuku is running. It will ask you once whether OptiDroid may use it.</string>
+    <string name="setup_allow_action">Allow access</string>
+
+    <string name="setup_error_title">That didn’t work</string>
+    <string name="setup_error_action">Try again</string>
+</resources>

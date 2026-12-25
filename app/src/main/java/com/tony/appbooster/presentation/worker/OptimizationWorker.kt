@@ -1,6 +1,12 @@
 package com.tony.appbooster.presentation.worker
 
+import android.app.ActivityManager
 import android.content.Context
+import com.tony.appbooster.R
+import com.tony.appbooster.domain.model.common.OptimizationResult
+import com.tony.appbooster.domain.repository.SettingsRepository
+import com.tony.appbooster.presentation.tools.appLabel
+import kotlinx.coroutines.flow.first
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkManager
@@ -39,7 +45,8 @@ class OptimizationWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val repository: AdbRepository,
     private val ensureAdbConnectedUseCase: EnsureAdbConnectedUseCase,
-    private val optimizeAppUseCase: OptimizeAppUseCase
+    private val optimizeAppUseCase: OptimizeAppUseCase,
+    private val settingsRepository: SettingsRepository
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result = coroutineScope {
@@ -68,7 +75,7 @@ class OptimizationWorker @AssistedInject constructor(
             repository.optimizationProgress
                 .distinctUntilChangedBy { progress ->
                     // Avoid spam updates; update when either current app or computed percent changes.
-                    "${progress.currentAppPackage}|${(progress.progress * 100f).toInt()}|${progress.processedCount}|${progress.totalCount}"
+                    "${progress.currentAppPackage}|${(progress.progress * 100f).toInt()}|${progress.processedCount}|${progress.totalCount}|${progress.isCoolingDown}"
                 }
                 .collect { progress ->
                     val percent = (progress.progress * 100f).toInt().coerceIn(0, 100)
@@ -76,7 +83,11 @@ class OptimizationWorker @AssistedInject constructor(
                         WorkForegroundNotificationHelper.createForegroundInfo(
                             context = applicationContext,
                             workId = id.toString(),
-                            currentLabel = progress.currentAppPackage.ifBlank { null },
+                            currentLabel = when {
+                                progress.isCoolingDown -> applicationContext.getString(R.string.notification_cooling_down)
+                                progress.currentAppPackage.isBlank() -> null
+                                else -> applicationContext.appLabel(progress.currentAppPackage)
+                            },
                             progressPercent = if (progress.totalCount > 0) percent else null,
                             progressCurrent = progress.processedCount,
                             progressTotal = progress.totalCount
@@ -88,7 +99,10 @@ class OptimizationWorker @AssistedInject constructor(
         try {
             when (ensureAdbConnectedUseCase()) {
                 is Resource.Success -> Unit
-                is Resource.Error -> return@coroutineScope Result.failure()
+                is Resource.Error -> {
+                    if (!isStopped) repository.reportOptimizationNotStarted("Shizuku is not responding.")
+                    return@coroutineScope Result.failure()
+                }
             }
 
             if (isStopped) {
@@ -97,7 +111,10 @@ class OptimizationWorker @AssistedInject constructor(
             }
 
             when (optimizeAppUseCase(mode, forceOptimize)) {
-                is Resource.Success -> Result.success()
+                is Resource.Success -> {
+                    onRunFinished()
+                    Result.success()
+                }
                 is Resource.Error -> Result.failure()
             }
         } catch (_: CancellationException) {
@@ -106,6 +123,22 @@ class OptimizationWorker @AssistedInject constructor(
             Result.success()
         } finally {
             notificationJob.cancel()
+        }
+    }
+
+    /** Stores the date of a completed run and, when the app is not on screen, tells the user. */
+    private suspend fun onRunFinished() {
+        val progress = repository.optimizationProgress.value
+        if (progress.result !is OptimizationResult.Completed || progress.totalCount == 0) return
+
+        settingsRepository.setLastOptimizedAt(System.currentTimeMillis())
+
+        val process = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
+        val onScreen = process.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        if (!onScreen && settingsRepository.observePreferences().first().notifyWhenDone) {
+            WorkForegroundNotificationHelper.notifyDone(
+                applicationContext, progress.processedCount - progress.failedCount
+            )
         }
     }
 

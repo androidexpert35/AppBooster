@@ -66,7 +66,7 @@
 
     <!-- Notification permission rationale -->
     <string name="notification_permission_rationale_title">Enable notifications?</string>
-    <string name="notification_permission_rationale_message">OptiDroid uses a foreground notification to keep optimization running in the background and to show a Stop button.\n\nWe only post notifications while optimization is running.</string>
+    <string name="notification_permission_rationale_message">OptiDroid uses a foreground notification to keep optimization running in the background and to show a Stop button.\n\nWe only post notifications while optimization is running and once when it’s done.</string>
 
     <!-- Dashboard -->
     <string name="dashboard_title">OptiDroid</string>
@@ -108,14 +108,14 @@
     <string name="shizuku_checking_status">Checking Shizuku status...</string>
     <string name="shizuku_checking_error_with_reason">Error: %1$s</string>
 
-    <string name="shizuku_install_description">Shizuku is a free, open-source app that allows other apps to run commands with elevated privileges. This enables AppBooster to perform advanced optimizations without root access.\n\nAfter installing, return here to continue setup.</string>
+    <string name="shizuku_install_description">Shizuku is a free, open-source app that allows other apps to run commands with elevated privileges. This enables AppBooster to perform advanced optimizations without root access.\n\nAfter installing, return here to continue setup.\n\nAlready installed? Start its service, then come back and refresh the status. Shizuku must be in the same profile as AppBooster, not in Secure Folder or a work profile. If you hid it or changed its package name, restore the original name.</string>
     <string name="shizuku_download_action">Download Shizuku</string>
 
     <string name="shizuku_start_service_title">Start Shizuku Service</string>
     <string name="shizuku_start_service_description">Shizuku is installed but the service isn\'t running. You need to start it once using one of these methods:</string>
 
     <string name="shizuku_method_adb_title">Via ADB (Recommended)</string>
-    <string name="shizuku_method_adb_instruction">Connect your device to a PC and run:</string>
+    <string name="shizuku_method_adb_instruction">Connect your device to a PC and run this command, or the one shown in Shizuku if different:</string>
     <string name="shizuku_method_adb_command">adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh</string>
 
     <string name="shizuku_method_root_title">Via Root</string>
@@ -154,7 +154,7 @@
     <string name="settings_status_not_running_title">Not Running</string>
     <string name="settings_status_not_running_description">Start Shizuku service from the Shizuku app</string>
     <string name="settings_status_not_installed_title">Not Installed</string>
-    <string name="settings_status_not_installed_description">Install Shizuku from Google Play or GitHub</string>
+    <string name="settings_status_not_installed_description">Install Shizuku, or start it if it is already installed</string>
 
     <!-- Error UI -->
     <string name="error_icon_cd">Error icon</string>

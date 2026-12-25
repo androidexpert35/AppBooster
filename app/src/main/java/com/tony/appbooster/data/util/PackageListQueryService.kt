@@ -10,16 +10,17 @@ import javax.inject.Singleton
  *
  * Encapsulates the `pm list packages` parsing logic so that repository
  * classes can stay focused on orchestration. Parsing is unified in a
- * single [parsePackageLines] method shared by the primary and fallback
- * commands.
+ * single [parsePackageLines] method shared by all command variants.
  *
  * @property shellDataSource Data source that executes shell commands.
+ * @property localPackageSource Current user id and unprivileged package listing.
  * @property logger Shared logger for diagnostic output.
  * @constructor Creates a query service with required shell and logging dependencies.
  */
 @Singleton
 class PackageListQueryService @Inject constructor(
     private val shellDataSource: AdbShellDataSource,
+    private val localPackageSource: LocalPackageSource,
     private val logger: OptimizationLogger
 ) {
 
@@ -32,67 +33,66 @@ class PackageListQueryService @Inject constructor(
     }
 
     /**
-     * Queries all installed package names from the device.
+     * Queries the installed package names of the current Android user.
      *
-     * Tries the standard `pm list packages` command first; if no packages
-     * are parsed, falls back to `pm list packages -3` (third-party only).
+     * The user is always passed explicitly first: without `--user`, `pm` may also target Secure
+     * Folder, work or cloned-app profiles, which the shell UID cannot access, and the whole command
+     * fails with a SecurityException. If every shell variant fails, launchable apps reported by
+     * the PackageManager are used instead.
      *
-     * @return List of normalised package names, or an empty list on failure.
+     * @return Non-empty list of package names.
+     * @throws IllegalStateException when the shell is unreachable or no package can be found.
      */
     suspend fun queryInstalledPackages(): List<String> {
-        val command = "pm list packages"
-        logger.addLog("> $command")
-        val result = shellDataSource.executeCommand(command)
-
-        return result.fold(
-            onSuccess = { output ->
-                val packages = parsePackageLines(output)
-                if (packages.isNotEmpty()) {
-                    logger.addLog("Found ${packages.size} packages")
-                    return@fold packages
-                }
-
-                // Diagnostics when primary command yields nothing
-                logger.addLog("pm list packages returned no parsable packages.")
-                logger.addLog("Raw output length: ${output.length} chars")
-                logger.addLog("Preview: ${output.take(OUTPUT_PREVIEW_LENGTH).replace("\n", "\\n")}")
-                logger.addLog("Trying alternative: pm list packages -3")
-
-                queryAlternativePackageList()
-            },
-            onFailure = { throwable ->
-                logger.addLog("Failed to query installed packages: ${throwable.message}")
-                emptyList()
-            }
+        val userId = localPackageSource.currentUserId()
+        val commands = listOf(
+            "pm list packages --user $userId",
+            "cmd package list packages --user $userId",
+            "pm list packages",
+            "pm list packages -3 --user $userId"
         )
-    }
 
-    /**
-     * Fallback query using `pm list packages -3` for third-party apps only.
-     *
-     * @return List of normalised package names, or an empty list on failure.
-     */
-    private suspend fun queryAlternativePackageList(): List<String> {
-        val command = "pm list packages -3"
-        logger.addLog("> $command")
-        val result = shellDataSource.executeCommand(command)
-
-        return result.fold(
-            onSuccess = { output ->
-                val packages = parsePackageLines(output)
-                if (packages.isNotEmpty()) {
-                    logger.addLog("Alternative command found ${packages.size} packages")
-                } else {
-                    logger.addLog("Alternative command also returned no packages")
-                    logger.addLog("Output preview: ${output.take(OUTPUT_PREVIEW_LENGTH).replace("\n", "\\n")}")
-                }
-                packages
-            },
-            onFailure = { throwable ->
-                logger.addLog("Alternative command failed: ${throwable.message}")
-                emptyList()
+        var lastError = "no packages returned"
+        var partial = emptyList<String>()
+        for (command in commands) {
+            logger.addLog("> $command")
+            val result = shellDataSource.executeCommandDetailed(command).getOrElse { throwable ->
+                throw IllegalStateException(throwable.message ?: "Shell unavailable", throwable)
             }
-        )
+            // A negative code means the command never ran: other variants would fail the same way.
+            check(result.exitCode >= 0) { result.stderr.ifBlank { "Shell unavailable" } }
+
+            val packages = if (result.isSuccess) parsePackageLines(result.stdout) else emptyList()
+            if (packages.isNotEmpty()) {
+                logger.addLog("Found ${packages.size} packages")
+                return packages
+            }
+
+            // Keep what a failing command managed to print, in case no variant succeeds.
+            val printed = parsePackageLines(
+                result.stdout.lineSequence().filter { it.startsWith("package:") }.joinToString("\n")
+            )
+            if (printed.size > partial.size) partial = printed
+
+            val output = result.stderr.ifBlank { result.stdout }.trim().take(OUTPUT_PREVIEW_LENGTH)
+            if (output.isNotEmpty()) lastError = output
+            logger.addLog("No packages (exit ${result.exitCode}): $output")
+        }
+
+        if (partial.isNotEmpty()) {
+            logger.addLog("Using ${partial.size} packages from a command that reported an error")
+            return partial
+        }
+
+        logger.addLog("Shell listing failed, falling back to launchable apps")
+        val launchable = runCatching { localPackageSource.launchablePackages() }
+            .onFailure { logger.addLog("PackageManager query failed: ${it.message}") }
+            .getOrDefault(emptyList())
+            .filter { it != SELF_PACKAGE_NAME }
+        check(launchable.isNotEmpty()) { "Unable to list installed apps: $lastError" }
+
+        logger.addLog("Found ${launchable.size} launchable packages")
+        return launchable
     }
 
     /**

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="dash_settings">Definições</string>
+
+    <!-- Home -->
+    <plurals name="dash_ready_title">
+        <item quantity="one">%d app pronta\npara descolar</item>
+        <item quantity="many">%d apps prontas\npara descolar</item>
+        <item quantity="other">%d apps prontas\npara descolar</item>
+    </plurals>
+    <string name="dash_last_today">Última otimização: hoje</string>
+    <string name="dash_last_yesterday">Última otimização: ontem</string>
+    <plurals name="dash_last_days">
+        <item quantity="one">Última otimização: há %d dia</item>
+        <item quantity="many">Última otimização: há %d dias</item>
+        <item quantity="other">Última otimização: há %d dias</item>
+    </plurals>
+    <string name="dash_tile_to_do">Pendentes</string>
+    <string name="dash_tile_optimized">Otimizadas</string>
+    <string name="dash_tile_rarely_used">Pouco uso</string>
+    <string name="dash_mode_profile">Perfil de uso</string>
+    <string name="dash_mode_full">Completa</string>
+    <string name="dash_mode_profile_hint">Compila só o que usa. Mais rápido.</string>
+    <string name="dash_mode_full_hint">Compila tudo. Demora mais, mas as apps ficam mais rápidas.</string>
+    <string name="dash_launch">Descolar</string>
+
+    <string name="dash_all_done_title">Tudo otimizado</string>
+    <string name="dash_all_done_body">Não falta mais nada. Volte depois de atualizar o sistema ou várias apps.</string>
+    <string name="dash_reoptimize_all">Reotimizar tudo</string>
+
+    <string name="dash_analyzing_title">A analisar as apps</string>
+    <string name="dash_analyzing_preparing">A procurar as apps instaladas…</string>
+    <plurals name="dash_count_of_apps">
+        <item quantity="one">%1$d de %2$d app</item>
+        <item quantity="many">%1$d de %2$d apps</item>
+        <item quantity="other">%1$d de %2$d apps</item>
+    </plurals>
+    <string name="dash_cancel">Cancelar</string>
+
+    <string name="dash_unchecked_title">Vamos analisar\nas suas apps</string>
+    <string name="dash_unchecked_body">Antes de descolar, vamos ver que apps podem melhorar.</string>
+    <string name="dash_check_again">Analisar de novo</string>
+    <string name="dash_check_apps">Analisar apps</string>
+
+    <!-- Heat warning -->
+    <string name="dash_heat_title">O telemóvel pode aquecer</string>
+    <string name="dash_heat_body">Ao otimizar, o processador trabalha a fundo durante vários minutos. É normal o telemóvel aquecer e gastar alguma bateria.</string>
+    <string name="dash_heat_advice">Aquece menos fora do carregador e sem jogos ou videochamadas a decorrer.</string>
+    <string name="dash_heat_pause_title">Pausar se sobreaquecer</string>
+    <string name="dash_heat_pause_body">Continua assim que arrefecer</string>
+    <string name="dash_heat_hide">Não mostrar novamente</string>
+    <string name="dash_not_now">Agora não</string>
+    <string name="dash_heat_close">Fechar</string>
+
+    <!-- Running -->
+    <string name="dash_percent">%d%%</string>
+    <string name="dash_compiling_now">A compilar agora</string>
+    <string name="dash_preparing_title">A preparar tudo</string>
+    <string name="dash_preparing_body">A primeira app começa já a seguir</string>
+    <string name="dash_cooling_title">A arrefecer o telemóvel</string>
+    <string name="dash_cooling_body">A otimização continua já a seguir</string>
+    <string name="dash_time_about">~%d min</string>
+    <string name="dash_time_estimating">A calcular…</string>
+    <string name="dash_time_left">Tempo restante</string>
+    <string name="dash_temperature">Temperatura</string>
+    <string name="dash_temp_normal">Normal</string>
+    <string name="dash_temp_warm">Morna</string>
+    <string name="dash_temp_hot">Alta</string>
+    <string name="dash_temp_paused">Alta, em pausa</string>
+    <string name="dash_tip_title">Enquanto espera</string>
+    <string name="dash_next_tip">Curiosidade seguinte</string>
+    <string-array name="dash_tips">
+        <item>Pode sair da app: o trabalho continua em segundo plano.</item>
+        <item>O Android costuma fazer isto à noite, com poucas apps de cada vez.</item>
+        <item>Os seus dados ficam intactos: só muda o código compilado.</item>
+        <item>Vale a pena repetir após uma atualização do sistema.</item>
+    </string-array>
+    <string name="dash_stop_here">Parar por aqui</string>
+
+    <!-- Outcome -->
+    <plurals name="dash_done_title">
+        <item quantity="one">%d app otimizada</item>
+        <item quantity="many">%d apps otimizadas</item>
+        <item quantity="other">%d apps otimizadas</item>
+    </plurals>
+    <plurals name="dash_done_partial_title">
+        <item quantity="one">%1$d de %2$d app otimizada</item>
+        <item quantity="many">%1$d de %2$d apps otimizadas</item>
+        <item quantity="other">%1$d de %2$d apps otimizadas</item>
+    </plurals>
+    <!-- In Portuguese "one" also covers 0, so the wording has to fit any count. -->
+    <plurals name="dash_done_body" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Agora tudo abre com código já compilado, sem o traduzir durante o uso.</item>
+        <item quantity="many">Agora tudo abre com código já compilado, sem o traduzir durante o uso.</item>
+        <item quantity="other">Agora tudo abre com código já compilado, sem o traduzir durante o uso.</item>
+    </plurals>
+    <plurals name="dash_stopped_title">
+        <item quantity="one">Parou em\n%1$d de %2$d</item>
+        <item quantity="many">Parou em\n%1$d de %2$d</item>
+        <item quantity="other">Parou em\n%1$d de %2$d</item>
+    </plurals>
+    <string name="dash_stopped_body">As apps já concluídas continuam otimizadas. Pode terminar as outras quando quiser.</string>
+    <string name="dash_stopped_body_nothing_left">As apps já concluídas continuam otimizadas.</string>
+    <string name="dash_failed_title">Não foi possível terminar</string>
+    <string name="dash_failed_body">Algo correu mal. Verifique se o Shizuku está ativo e tente de novo.</string>
+    <plurals name="dash_failed_apps">
+        <item quantity="one">%d app não pôde ser otimizada.</item>
+        <item quantity="many">%d apps não puderam ser otimizadas.</item>
+        <item quantity="other">%d apps não puderam ser otimizadas.</item>
+    </plurals>
+    <string name="dash_tile_skipped">Ignoradas</string>
+    <string name="dash_tile_time">Duração</string>
+    <string name="dash_minutes">%d min</string>
+    <string name="dash_done">Concluir</string>
+    <string name="dash_continue">Continuar</string>
+    <string name="dash_try_again">Tentar de novo</string>
+</resources>

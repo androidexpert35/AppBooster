@@ -28,7 +28,7 @@
     <string name="action_dismiss">Chiudi</string>
 
     <string name="notification_permission_rationale_title">Abilitare le notifiche?</string>
-    <string name="notification_permission_rationale_message">OptiDroid usa una notifica in primo piano per mantenere l’ottimizzazione in esecuzione in background e mostrare un pulsante di interruzione.\n\nPubblicheremo notifiche solo mentre l’ottimizzazione è in corso.</string>
+    <string name="notification_permission_rationale_message">OptiDroid usa una notifica in primo piano per mantenere l’ottimizzazione in esecuzione in background e mostrare un pulsante di interruzione.\n\nPubblicheremo notifiche solo mentre l’ottimizzazione è in corso e una alla fine.</string>
 
     <string name="dashboard_title">OptiDroid</string>
     <string name="dashboard_optimizing_title">Ottimizzazione app</string>
@@ -65,14 +65,14 @@
     <string name="shizuku_checking_status">Verifica dello stato di Shizuku...</string>
     <string name="shizuku_checking_error_with_reason">Errore: %1$s</string>
 
-    <string name="shizuku_install_description">Shizuku è un’app gratuita e open source che permette ad altre app di eseguire comandi con privilegi elevati. Questo consente ad AppBooster di effettuare ottimizzazioni avanzate senza accesso root.\n\nDopo l’installazione, torna qui per continuare la configurazione.</string>
+    <string name="shizuku_install_description">Shizuku è un’app gratuita e open source che permette ad altre app di eseguire comandi con privilegi elevati. Questo consente ad AppBooster di effettuare ottimizzazioni avanzate senza accesso root.\n\nDopo l’installazione, torna qui per continuare la configurazione.\n\nL’hai già installato? Avvia il suo servizio, poi torna qui e aggiorna lo stato. Shizuku deve trovarsi nello stesso profilo di AppBooster, non in Secure Folder o nel profilo di lavoro. Se l’hai nascosto o ne hai cambiato il nome del pacchetto, ripristina il nome originale.</string>
     <string name="shizuku_download_action">Scarica Shizuku</string>
 
     <string name="shizuku_start_service_title">Avvia il servizio Shizuku</string>
     <string name="shizuku_start_service_description">Shizuku è installato, ma il servizio non è in esecuzione. Devi avviarlo una volta usando uno di questi metodi:</string>
 
     <string name="shizuku_method_adb_title">Tramite ADB (consigliato)</string>
-    <string name="shizuku_method_adb_instruction">Collega il dispositivo a un PC ed esegui:</string>
+    <string name="shizuku_method_adb_instruction">Collega il dispositivo a un PC ed esegui questo comando, o quello mostrato in Shizuku se diverso:</string>
     <string name="shizuku_method_adb_command">adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh</string>
 
     <string name="shizuku_method_root_title">Tramite root</string>
@@ -110,7 +110,7 @@
     <string name="settings_status_not_running_title">Non in esecuzione</string>
     <string name="settings_status_not_running_description">Avvia il servizio Shizuku dall’app Shizuku</string>
     <string name="settings_status_not_installed_title">Non installato</string>
-    <string name="settings_status_not_installed_description">Installa Shizuku da Google Play o GitHub</string>
+    <string name="settings_status_not_installed_description">Installa Shizuku, oppure avvialo se è già installato</string>
 
     <string name="error_icon_cd">Icona errore</string>
 

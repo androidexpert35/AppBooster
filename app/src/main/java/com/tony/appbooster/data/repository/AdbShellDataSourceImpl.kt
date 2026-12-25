@@ -4,6 +4,7 @@ package com.tony.appbooster.data.repository
 import com.tony.appbooster.domain.client.AdbShellClient
 import com.tony.appbooster.domain.client.AdbShellDataSource
 import com.tony.appbooster.domain.model.common.ShellCommandResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
@@ -33,7 +34,7 @@ class AdbShellDataSourceImpl @Inject constructor(
         command: String
     ): Result<String> = runCatching {
         adbClient.execute(command)
-    }
+    }.rethrowCancellation()
 
     /**
      * Streams command output using the underlying client's streaming API.
@@ -62,5 +63,9 @@ class AdbShellDataSourceImpl @Inject constructor(
         command: String
     ): Result<ShellCommandResult> = runCatching {
         adbClient.executeDetailed(command)
-    }
+    }.rethrowCancellation()
+
+    /** Lets coroutine cancellation propagate instead of reporting it as a command failure. */
+    private fun <T> Result<T>.rethrowCancellation(): Result<T> =
+        onFailure { if (it is CancellationException) throw it }
 }

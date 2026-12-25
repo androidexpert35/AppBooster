@@ -48,7 +48,7 @@ class AdbShellClientImpl @Inject constructor(
             }
             ShizukuState.NotInstalled -> {
                 throw IllegalStateException(
-                    "Shizuku is not installed. Please install Shizuku from the Play Store or shizuku.rikka.app"
+                    "Shizuku not found. Install it, or start it if it is already installed in this same profile."
                 )
             }
             ShizukuState.NotRunning -> {

@@ -3,6 +3,7 @@ package com.tony.appbooster.presentation.viewmodel.shizuku
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tony.appbooster.domain.model.shizuku.ShizukuState
 import com.tony.appbooster.domain.usecase.shizuku.ObserveShizukuStateUseCase
 import com.tony.appbooster.domain.usecase.shizuku.OpenShizukuAppUseCase
 import com.tony.appbooster.domain.usecase.shizuku.OpenShizukuInstallPageUseCase
@@ -12,18 +13,20 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
  * ViewModel for the Shizuku setup flow.
  *
  * Manages the state of Shizuku authorization and guides the user through
- * the setup process. The screen derives the visual step directly from [com.tony.appbooster.domain.model.shizuku.ShizukuState]
- * so the ViewModel keeps only one source of truth.
+ * the setup process. The visual step is derived from [ShizukuState] in
+ * [ShizukuSetupUiModel], so there is only one source of truth.
  */
 @HiltViewModel
 class ShizukuSetupViewModel @Inject constructor(
@@ -47,10 +50,7 @@ class ShizukuSetupViewModel @Inject constructor(
             .onEach { shizukuState ->
                 Log.d(TAG, "Shizuku state changed: $shizukuState")
                 _uiState.update { current ->
-                    current.copy(
-                        shizukuState = shizukuState,
-                        isCheckingState = false
-                    )
+                    current.copy(isCheckingState = false).withState(shizukuState)
                 }
             }
             .launchIn(viewModelScope)
@@ -65,10 +65,25 @@ class ShizukuSetupViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isCheckingState = true) }
             refreshShizukuState()
-            // Always reset checking state after refresh completes
-            _uiState.update { it.copy(isCheckingState = false) }
+            // On a cold start Shizuku connects a moment after the first check.
+            if (!_uiState.value.isFirstCheckDone && observeShizukuState().value == ShizukuState.NotRunning) {
+                withTimeoutOrNull(FIRST_CONNECTION_GRACE_MS) {
+                    observeShizukuState().first { it != ShizukuState.NotRunning }
+                }
+            }
+            // Read the flow directly: its collector may not have run yet for this refresh.
+            _uiState.update {
+                it.copy(isCheckingState = false, isFirstCheckDone = true)
+                    .withState(observeShizukuState().value)
+            }
         }
     }
+
+    /** Stores [state] and remembers whether the user has been shown a setup step. */
+    private fun ShizukuSetupUiModel.withState(state: ShizukuState) = copy(
+        shizukuState = state,
+        hasShownSetup = hasShownSetup || (isFirstCheckDone && state != ShizukuState.Ready)
+    )
 
     /**
      * Opens the Shizuku download/install page.
@@ -108,5 +123,6 @@ class ShizukuSetupViewModel @Inject constructor(
 
     companion object {
         private const val TAG = "ShizukuSetupViewModel"
+        private const val FIRST_CONNECTION_GRACE_MS = 500L
     }
 }
