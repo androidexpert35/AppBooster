@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OptiDroid Nova</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+body{margin:0}
+a{color:#B9C3FF}a:hover{color:#FFFFFF}
+.lo{--sf:#11131C;--c1:#1F212C;--c2:#2B2D3A;--tx:#E4E3EE;--tv:#C5C6D4;--pr:#B9C3FF;--op:#14226B;--sc:#414664;--os:#E0E3FF;--tc:#FFB68E;--ot:#4A1D00;--tr:#3A3D4F;--sp:#2D40A8;--hs:#8C3716}
+.lo.light{--sf:#FAF8FF;--c1:#EEEDF7;--c2:#E2E1EE;--tx:#1A1B23;--tv:#454651;--pr:#3D50B5;--op:#FFFFFF;--sc:#DBE0FF;--os:#111B4F;--tc:#FFDCC7;--ot:#4A1D00;--tr:#D3D5E8;--sp:#24358F;--hs:#8C3716}
+.lo button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-radius .3s cubic-bezier(.3,1.6,.5,1),background-color .2s}
+.lo button:active{border-radius:16px!important}
+.lo button:focus-visible{outline:3px solid var(--tx);outline-offset:3px}
+.lo .spring{transition:transform .7s cubic-bezier(.3,1.5,.5,1),top .5s cubic-bezier(.3,1.2,.5,1),height .5s cubic-bezier(.3,1.2,.5,1),opacity .35s}
+.lo .sky{transition:fill .9s}
+.lo .drift{animation:lobob 3.4s ease-in-out infinite alternate}
+.lo .sheet{animation:losheet .5s cubic-bezier(.3,1.2,.5,1)}
+.lo .page{animation:lopage .35s cubic-bezier(.2,.8,.2,1)}
+.lo .row{width:100%;box-sizing:border-box;border:0;text-align:left;color:var(--tx);background:var(--c1);display:flex;align-items:center;gap:16px;padding:14px 18px;min-height:72px}
+.lo .in{animation:loin .45s cubic-bezier(.3,1.4,.5,1)}
+.lo .fall{animation:lofall 1.5s linear infinite}
+.lo .flame{transform-origin:60px 158px;animation:loflame .15s ease-in-out infinite alternate}
+.lo .liftoff{animation:loup 1.3s cubic-bezier(.3,1.3,.5,1)}
+.lo .bob{animation:lobob 1.3s ease-in-out infinite alternate}
+.lo .orbit{animation:lospin 14s linear infinite}
+@keyframes losheet{from{transform:translateY(100%)}}
+@keyframes lopage{from{opacity:0;transform:translateX(40px)}}
+@keyframes loin{from{opacity:0;transform:translateY(16px)}}
+@keyframes lofall{from{transform:translateY(-320px)}to{transform:translateY(0)}}
+@keyframes loflame{from{transform:scaleY(.78)}to{transform:scaleY(1.15)}}
+@keyframes loup{0%{transform:none}25%{transform:translateY(16px) scale(1.1,.88)}60%{transform:translateY(-46px) scale(.93,1.1)}}
+@keyframes lobob{from{transform:translate(-3px,5px) rotate(-2deg)}to{transform:translate(3px,-5px) rotate(2deg)}}
+@keyframes lospin{from{transform:rotate(-40deg)}to{transform:rotate(320deg)}}
+@media (prefers-reduced-motion: reduce){.lo *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="{{ rootCls }}" style="width: 390px; height: {{ rootH }}; box-sizing: border-box; position: relative; padding: 40px 24px 28px; background: var(--sf); color: var(--tx); font-family: 'Lexend', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 48px; flex-shrink: 0">
+    <div style="font-size: 18px; font-weight: 600">OptiDroid</div>
+    <button type="button" aria-label="Settings" onClick="{{ openSettings }}" style="width: 48px; height: 48px; margin-right: -4px; border: 0; border-radius: 24px; background: var(--c1); color: var(--tx); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="3"></circle><circle cx="8" cy="16" r="3"></circle></svg></button>
+  </div>
+
+  <div class="spring" style="position: relative; width: 342px; height: {{ heroH }}; flex-shrink: 0">
+    <div class="spring" style="position: absolute; left: 11px; top: {{ heroTop }}; width: 320px; height: 320px; transform: scale({{ heroScale }})">
+      <svg class="spring" width="320" height="320" viewBox="-160 -160 320 320" aria-hidden="true" style="position: absolute; inset: 0; transform: scale({{ planetScale }})">
+        <defs><clipPath id="porthole"><path d="{{ shape }}"></path></clipPath></defs>
+        <g clip-path="url(#porthole)">
+          <rect x="-160" y="-160" width="320" height="320" class="sky" style="fill: {{ sky }}"></rect>
+          <g class="{{ starCls }}" fill="#FFFFFF">
+            <sc-for list="{{ stars }}" as="s" hint-placeholder-count="40"><rect x="{{ s.x }}" y="{{ s.y }}" width="{{ s.w }}" height="{{ s.h }}" rx="{{ s.r }}"></rect></sc-for>
+          </g>
+          <g class="spring" style="transform: {{ groundTf }}"><circle cx="0" cy="330" r="240" fill="#5C74E8"></circle><circle cx="-52" cy="290" r="30" fill="#4259C9"></circle><circle cx="58" cy="350" r="42" fill="#4259C9"></circle><circle cx="-34" cy="408" r="18" fill="#4259C9"></circle></g>
+        </g>
+      </svg>
+
+      <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+        <div class="in" aria-hidden="true" style="position: absolute; inset: 0">
+          <svg width="320" height="320" viewBox="-160 -160 320 320" fill="none" style="position: absolute; inset: 0"><path d="{{ ring }}" stroke="var(--pr)" stroke-width="5" stroke-linejoin="round"></path></svg>
+          <div class="orbit" style="position: absolute; inset: 0; transform: rotate(-40deg)">
+            <svg width="60" height="100" viewBox="0 0 120 200" style="position: absolute; left: 130px; top: -22px; transform: rotate(90deg)">
+              <path d="M34 108C14 118 6 136 10 158c10-8 22-10 32-10zM86 108c20 10 28 28 24 50-10-8-22-10-32-10z" fill="#FFB68E"></path><rect x="44" y="142" width="32" height="18" rx="8" fill="#F0622D"></rect><path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H46C34 136 27 114 26 88 24 54 34 24 60 6z" fill="#FFFFFF"></path><path d="M60 6c14 10 24 23 29 40H31C36 29 46 16 60 6z" fill="#F0622D"></path><circle cx="60" cy="88" r="21" fill="#14226B"></circle><path d="M46 97a14 14 0 0 1 28 0z" fill="#5FD080"></path>
+            </svg>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showRocket }}" hint-placeholder-val="{{ true }}">
+        <div class="{{ upCls }}" style="position: absolute; left: 82px; top: 14px; width: 156px; height: 260px">
+          <div class="{{ bobCls }}">
+            <svg width="156" height="260" viewBox="0 0 120 200" role="img" aria-label="Android in a rocket" style="overflow: visible">
+              <sc-if value="{{ isRun }}" hint-placeholder-val="{{ false }}">
+                <g class="flame"><path d="M44 158h32c8 16 2 34-9 44a10 10 0 0 1-14 0c-11-10-17-28-9-44z" fill="#F0622D"></path><path d="M51 158h18c5 12 1 22-5 28a6 6 0 0 1-8 0c-6-6-10-16-5-28z" fill="#FFD27A"></path></g>
+              </sc-if>
+              <g class="spring" style="opacity: {{ finOp }}; transform: {{ finTf }}"><path d="M34 108C14 118 6 136 10 158c10-8 22-10 32-10zM86 108c20 10 28 28 24 50-10-8-22-10-32-10z" fill="#FFB68E"></path></g>
+              <rect x="44" y="142" width="32" height="18" rx="8" fill="#F0622D"></rect>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H46C34 136 27 114 26 88 24 54 34 24 60 6z" fill="#FFFFFF"></path>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H62c10-16 16-38 16-62 0-34-6-64-18-82z" fill="#DCE1F5"></path>
+              <path d="M60 6c14 10 24 23 29 40H31C36 29 46 16 60 6z" fill="#F0622D"></path>
+              <circle cx="60" cy="88" r="24" fill="#B9C3FF"></circle><circle cx="60" cy="88" r="19.500" fill="#14226B"></circle>
+              <g class="spring" style="opacity: {{ botOp }}; transform: {{ botTf }}"><path d="M51 83l-4-6M69 83l4-6" stroke="#5FD080" stroke-width="2.600" stroke-linecap="round"></path><path d="M45.500 97a14.500 14.500 0 0 1 29 0z" fill="#5FD080"></path><circle cx="54" cy="91" r="1.900" fill="#14226B"></circle><circle cx="66" cy="91" r="1.900" fill="#14226B"></circle></g>
+            </svg>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ isSetup }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; flex-grow: 1">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ segs }}" as="s" hint-placeholder-count="3">
+          <div style="height: 44px; border-radius: {{ s.r }}; background: {{ s.bg }}; color: {{ s.fg }}; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)"><sc-if value="{{ s.done }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5L19 7"></path></svg></sc-if>{{ s.name }}</div>
+        </sc-for>
+      </div>
+      <h1 style="margin: 22px 0 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em">{{ stepTitle }}</h1>
+      <p style="margin: 8px 0 0; font-size: 16px; line-height: 25px; color: var(--tv)">{{ stepBody }}</p>
+      <sc-if value="{{ showCmd }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top: 16px; background: var(--c1); border-radius: 24px; padding: 14px 18px 4px">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 20px; overflow-wrap: anywhere">adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh</div>
+          <button type="button" onClick="{{ copy }}" style="height: 48px; padding: 0; border: 0; background: transparent; color: var(--pr); font-size: 16px; font-weight: 500">{{ copyLabel }}</button>
+        </div>
+      </sc-if>
+      <button type="button" onClick="{{ next }}" style="margin-top: auto; height: 64px; border: 0; border-radius: 32px; font-size: 18px; font-weight: 600; background: var(--pr); color: var(--op)">{{ stepBtn }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div class="in" style="display: flex; flex-direction: column; flex-grow: 1">
+      <h1 style="margin: 8px 0 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em">96 apps ready<br>for launch</h1>
+      <p style="margin: 6px 0 14px; font-size: 16px; line-height: 24px; color: var(--tv)">Last optimized 12 days ago</p>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px"><div style="background: var(--c1); border-radius: 24px 8px 8px 24px; padding: 12px 16px"><div style="font-size: 18px; line-height: 24px; font-weight: 600">96</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">To do</div></div><div style="background: var(--c1); border-radius: 8px 8px 8px 8px; padding: 12px 16px"><div style="font-size: 18px; line-height: 24px; font-weight: 600">37</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">Optimized</div></div><div style="background: var(--c1); border-radius: 8px 24px 24px 8px; padding: 12px 16px"><div style="font-size: 18px; line-height: 24px; font-weight: 600">9</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">Rarely used</div></div></div>
+      <div role="group" aria-label="Optimization mode" style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 28px; background: var(--c1)">
+        <button type="button" aria-pressed="{{ profile }}" onClick="{{ setProfile }}" style="height: 48px; border: 0; border-radius: 24px; background: {{ pBg }}; color: {{ pFg }}; font-size: 15px; font-weight: 500">Speed profile</button>
+        <button type="button" aria-pressed="{{ full }}" onClick="{{ setFull }}" style="height: 48px; border: 0; border-radius: 24px; background: {{ fBg }}; color: {{ fFg }}; font-size: 15px; font-weight: 500">Full</button>
+      </div>
+      <p style="margin: 8px 0 14px; font-size: 14px; line-height: 20px; color: var(--tv)">{{ modeText }}</p>
+      <button type="button" onClick="{{ launch }}" style="height: 64px; border: 0; border-radius: 32px; font-size: 18px; font-weight: 600; background: var(--pr); color: var(--op)">Launch</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isLive }}" hint-placeholder-val="{{ false }}">
+    <div class="in" style="display: flex; flex-direction: column; flex-grow: 1">
+      <h1 style="margin: 4px 0 0; display: flex; align-items: baseline; justify-content: space-between; font-size: 16px; line-height: 22px; font-weight: 400; font-variant-numeric: tabular-nums"><span style="font-size: 48px; line-height: 54px; font-weight: 600; letter-spacing: -0.03em">{{ pct }}%</span><span style="color: var(--tv)">{{ n }} of 96 apps</span></h1>
+      <svg width="342" height="24" viewBox="0 2 342 24" fill="none" stroke-width="7" stroke-linecap="round" role="img" aria-label="Progress" style="margin: 6px 0 12px"><path d="{{ rest }}" stroke="var(--tr)"></path><path d="{{ wavePath }}" stroke="{{ waveCol }}"></path></svg>
+      <div style="min-height: 68px; box-sizing: border-box; padding: 11px 18px; border-radius: 24px 24px 8px 8px; background: var(--tc); color: var(--ot)"><div style="font-size: 18px; line-height: 24px; font-weight: 600">{{ nowTitle }}</div><div style="font-size: 14px; line-height: 20px">{{ nowSub }}</div></div>
+      <div style="margin-top: 3px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px">
+        <div style="background: var(--c1); border-radius: 8px 8px 8px 24px; padding: 11px 18px"><div style="font-size: 16px; line-height: 22px; font-weight: 600">About {{ mins }} min</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">Time left</div></div>
+        <div style="background: var(--c1); border-radius: 8px 8px 24px 8px; padding: 11px 18px"><div style="font-size: 16px; line-height: 22px; font-weight: 600">{{ temp }}</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">Temperature</div></div>
+      </div>
+      <div style="margin-top: 12px; padding: 0 0 0 18px; display: flex; align-items: center; gap: 8px">
+        <div style="flex-grow: 1; min-height: 60px"><div style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--pr)">While you wait</div><div aria-live="polite" style="font-size: 14px; line-height: 20px">{{ tip }}</div></div>
+        <button type="button" aria-label="Next tip" onClick="{{ nextTip }}" style="flex-shrink: 0; width: 48px; height: 48px; border: 0; border-radius: 24px; background: var(--c1); color: var(--tx); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+      </div>
+      <button type="button" onClick="{{ stop }}" style="margin-top: auto; height: 64px; border: 0; border-radius: 32px; font-size: 18px; font-weight: 600; background: var(--sc); color: var(--os)">{{ stopLabel }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div class="in" style="display: flex; flex-direction: column; flex-grow: 1">
+      <h1 style="margin: 12px 0 0; max-width: 320px; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em">{{ doneTitle }}</h1>
+      <p style="margin: 8px 0 18px; font-size: 16px; line-height: 25px; color: var(--tv)">{{ doneBody }}</p>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px"><div style="background: var(--c1); border-radius: 24px 8px 8px 24px; padding: 12px 16px"><div style="font-size: 18px; line-height: 24px; font-weight: 600">{{ n }}</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">Optimized</div></div><div style="background: var(--c1); border-radius: 8px; padding: 12px 16px"><div style="font-size: 18px; line-height: 24px; font-weight: 600">{{ skipped }}</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">Skipped</div></div><div style="background: var(--c1); border-radius: 8px 24px 24px 8px; padding: 12px 16px"><div style="font-size: 18px; line-height: 24px; font-weight: 600">{{ took }} min</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">Time taken</div></div></div>
+      <button type="button" onClick="{{ home }}" style="margin-top: auto; height: 64px; border: 0; border-radius: 32px; font-size: 18px; font-weight: 600; background: var(--pr); color: var(--op)">Done</button>
+      <button type="button" onClick="{{ again }}" style="height: 52px; margin-bottom: -12px; border: 0; background: transparent; color: var(--pr); font-size: 16px; font-weight: 500">{{ againLabel }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isWarn }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(5,6,14,.62); display: flex; align-items: flex-end">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="heat-title" style="width: 100%; box-sizing: border-box; padding: 28px 24px 28px; border-radius: 36px 36px 0 0; background: var(--sf); display: flex; flex-direction: column">
+        <div style="position: relative; width: 84px; height: 84px; color: var(--ot); display: flex; align-items: center; justify-content: center"><svg width="84" height="84" viewBox="-160 -160 320 320" aria-hidden="true" style="position: absolute; inset: 0"><path d="{{ badge }}" fill="var(--tc)"></path></svg><span style="position: relative; display: flex"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.500V5a3 3 0 0 0-6 0v9.500a4.500 4.500 0 1 0 6 0zM11 9v8M18 6h2M18 10h2"></path></svg></span></div>
+        <h2 id="heat-title" style="margin: 16px 0 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em">Your phone may get warm</h2>
+        <p style="margin: 8px 0 0; font-size: 16px; line-height: 25px; color: var(--tv)">Optimizing keeps the processor working hard for several minutes. Some heat and battery use is normal.</p>
+        <p style="margin: 12px 0 18px; font-size: 16px; line-height: 25px; color: var(--tv)">It stays cooler off the charger, and with no game or video call running.</p>
+        <button type="button" class="row" role="switch" aria-checked="{{ guard.on }}" onClick="{{ guard.flip }}" style="border-radius: 24px"><span style="flex-grow: 1"><span style="display: block; font-size: 16px; line-height: 22px; font-weight: 500">Pause if it gets too hot</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--tv)">Carries on once it cools down</span></span><span aria-hidden="true" style="flex-shrink: 0; width: 52px; height: 32px; box-sizing: border-box; border-radius: 16px; background: {{ guard.track }}; border: 2px solid {{ guard.edge }}; display: flex; align-items: center; justify-content: {{ guard.side }}; padding: 0 4px; transition: background-color .2s"><span style="width: 20px; height: 20px; border-radius: 50%; background: {{ guard.knob }}"></span></span></button>
+        <label style="margin: 8px 0 10px; min-height: 48px; display: flex; align-items: center; gap: 12px; font-size: 15px; cursor: pointer"><input type="checkbox" checked="{{ hideNext }}" onChange="{{ flipHide }}" style="width: 22px; height: 22px; margin: 0; accent-color: var(--pr)">Don’t show this again</label>
+        <button type="button" onClick="{{ go }}" style="height: 64px; border: 0; border-radius: 32px; font-size: 18px; font-weight: 600; background: var(--pr); color: var(--op)">Launch</button>
+        <button type="button" onClick="{{ home }}" style="height: 52px; margin-bottom: -12px; border: 0; background: transparent; color: var(--pr); font-size: 16px; font-weight: 500">Not now</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+    <div class="page" style="position: absolute; inset: 0; box-sizing: border-box; padding: 40px 24px 32px; background: var(--sf); overflow-y: auto; scrollbar-width: none">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <button type="button" aria-label="Back" onClick="{{ closeSettings }}" style="width: 48px; height: 48px; margin-left: -4px; border: 0; border-radius: 24px; background: var(--c1); color: var(--tx); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"></path></svg></button>
+        <h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em">Settings</h1>
+      </div>
+
+      <div style="margin-top: 22px; padding: 16px 18px; border-radius: 28px; background: var(--sc); color: var(--os); display: flex; align-items: center; gap: 14px">
+        <div style="position: relative; flex-shrink: 0; width: 56px; height: 56px; color: var(--op); display: flex; align-items: center; justify-content: center"><svg width="56" height="56" viewBox="-160 -160 320 320" aria-hidden="true" style="position: absolute; inset: 0"><path d="{{ badge }}" fill="var(--pr)"></path></svg><span style="position: relative; display: flex"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5L19 7"></path></svg></span></div>
+        <div><div style="font-size: 18px; line-height: 24px; font-weight: 600">Shizuku is ready</div><div style="font-size: 14px; line-height: 20px">OptiDroid can optimize your apps</div></div>
+      </div>
+
+      <h2 id="s-mode" style="margin: 26px 0 10px 18px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--pr)">Optimization mode</h2>
+      <div role="radiogroup" aria-labelledby="s-mode" style="display: flex; flex-direction: column; gap: 3px">
+        <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2">
+          <button type="button" class="row" role="radio" aria-checked="{{ m.on }}" onClick="{{ m.pick }}" style="border-radius: {{ m.r }}"><span style="flex-grow: 1"><span style="display: block; font-size: 16px; line-height: 22px; font-weight: 500">{{ m.title }}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--tv)">{{ m.sub }}</span></span><span aria-hidden="true" style="flex-shrink: 0; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: {{ m.ring }}"></span></button>
+        </sc-for>
+      </div>
+
+      <h2 style="margin: 26px 0 10px 18px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--pr)">Heat and notifications</h2>
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="3">
+          <button type="button" class="row" role="switch" aria-checked="{{ t.on }}" onClick="{{ t.flip }}" style="border-radius: {{ t.r }}"><span style="flex-grow: 1"><span style="display: block; font-size: 16px; line-height: 22px; font-weight: 500">{{ t.title }}</span><span style="display: block; font-size: 14px; line-height: 20px; color: var(--tv)">{{ t.sub }}</span></span><span aria-hidden="true" style="flex-shrink: 0; width: 52px; height: 32px; box-sizing: border-box; border-radius: 16px; background: {{ t.track }}; border: 2px solid {{ t.edge }}; display: flex; align-items: center; justify-content: {{ t.side }}; padding: 0 4px; transition: background-color .2s"><span style="width: 20px; height: 20px; border-radius: 50%; background: {{ t.knob }}"></span></span></button>
+        </sc-for>
+      </div>
+
+      <h2 style="margin: 26px 0 10px 18px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--pr)">Good to know</h2>
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <sc-for list="{{ faqs }}" as="q" hint-placeholder-count="4">
+          <div style="background: var(--c1); border-radius: {{ q.r }}; overflow: hidden">
+            <button type="button" class="row" aria-expanded="{{ q.open }}" onClick="{{ q.flip }}" style="min-height: 58px; background: transparent"><span style="flex-grow: 1; font-size: 16px; line-height: 22px; font-weight: 500">{{ q.q }}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; transform: {{ q.tf }}; transition: transform .25s"><path d="M5 9l7 7 7-7"></path></svg></button>
+            <sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 0 18px 18px; font-size: 15px; line-height: 23px; color: var(--tv)">{{ q.a }}</p></sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <h2 style="margin: 26px 0 10px 18px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--pr)">About</h2>
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <div class="row" style="border-radius: 24px 24px 8px 8px; min-height: 58px"><span style="flex-grow: 1; font-size: 16px; font-weight: 500">Version</span><span style="font-size: 15px; color: var(--tv)">1.7.0</span></div>
+        <a class="row" href="https://github.com/androidexpert35/AppBooster" style="border-radius: 8px 8px 24px 24px; min-height: 58px; text-decoration: none; color: var(--tx)"><span style="flex-grow: 1; font-size: 16px; font-weight: 500">Source code on GitHub</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"phase":{"editor":"enum","options":["setup","home","warn","run","hot","done","settings"],"default":"home"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+const APPS = [["Camera","com.android.camera2"],["Messages","com.android.messaging"],["Calendar","com.android.calendar"],["Gallery","com.android.gallery3d"],["Clock","com.android.deskclock"],["Music","com.android.music"],["Files","com.android.documentsui"],["Browser","com.android.browser"],["Contacts","com.android.contacts"],["Recorder","com.android.soundrecorder"],["Phone","com.android.dialer"],["Email","com.android.email"]];
+const TOTAL = 96;
+const STEPS = [
+  { name: 'Install', title: 'Install Shizuku', body: 'A free, open-source app that lets OptiDroid run Android\u2019s own compiler. No root needed.', btn: 'Get Shizuku' },
+  { name: 'Start', title: 'Start Shizuku', body: 'It\u2019s installed, but not running yet. Open it and start the service, or run this from a computer:', btn: 'Open Shizuku' },
+  { name: 'Allow', title: 'Allow OptiDroid', body: 'Shizuku is running. It will ask you once whether OptiDroid may use it.', btn: 'Allow access' }
+];
+class Component extends DCLogic {
+  state = { phase: null, n: null, step: null, mode: 'profile', copied: false, stopped: false, t: 0 };
+  phase() { return this.state.phase ?? this.props.phase ?? 'home'; }
+  count() { const p = this.phase(); return this.state.n ?? (p === 'run' ? 38 : p === 'done' ? TOTAL : 0); }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.timer = setInterval(() => this.tick(), 170);
+    if (this.mounted) this.mounted();
+  }
+  componentWillUnmount() { clearInterval(this.timer); if (this.unmounted) this.unmounted(); }
+  tick() {
+    if (this.phase() !== 'run') return;
+    const loop = this.props.loop && this.state.phase === null;
+    if (loop && this.mq.matches) return;
+    const n = this.count() + 1;
+    if (n < TOTAL) this.setState({ n });
+    else if (loop) this.setState({ n: 12 });
+    else this.setState({ n: TOTAL, phase: 'done', stopped: false });
+  }
+  core() {
+    const p = this.phase(), n = this.count(), s = this.state.step ?? 1, st = STEPS[s], a = APPS[n % APPS.length];
+    const full = this.state.mode === 'full';
+    return {
+      isSetup: p === 'setup', isHome: p === 'home', isRun: p === 'run', isDone: p === 'done', notSetup: p !== 'setup',
+      n, left: TOTAL - n, app: a[0], pkg: a[1], pct: Math.round(n / TOTAL * 100),
+      start: () => this.setState({ phase: 'run', n: 0, stopped: false }),
+      stop: () => this.setState({ phase: 'done', n, stopped: true }),
+      home: () => this.setState({ phase: 'home', n: 0, stopped: false }),
+      doneTitle: this.state.stopped ? 'Stopped at ' + n + ' of 96' : 'All 96 apps optimized',
+      doneBody: this.state.stopped ? 'Apps finished so far stay optimized. You can pick up the rest any time.' : 'They now open from compiled code instead of being translated as they run.',
+      againLabel: this.state.stopped ? 'Continue' : 'Re-optimize all',
+      again: () => this.setState({ phase: 'run', n: this.state.stopped ? n : 0, stopped: false }),
+      full, profile: !full,
+      setProfile: () => this.setState({ mode: 'profile' }), setFull: () => this.setState({ mode: 'full' }),
+      modeText: full ? 'Compiles everything. Takes longer, runs fastest.' : 'Compiles what you actually use. Quicker.',
+      stepTitle: st.title, stepBody: st.body, stepBtn: st.btn, stepNo: s + 1, showCmd: s === 1,
+      next: () => s < 2 ? this.setState({ step: s + 1, phase: 'setup' }) : this.setState({ phase: 'home', n: 0, step: 0 }),
+      copyLabel: this.state.copied ? 'Copied' : 'Copy',
+      copy: () => { try { navigator.clipboard.writeText('adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh').catch(() => {}); } catch (e) {} this.setState({ copied: true }); },
+      stepList: STEPS.map((x, i) => ({ name: x.name, done: i < s, now: i === s, later: i > s, no: i + 1 }))
+    };
+  }
+  mounted() {
+    const loop = (ms) => {
+      if (!this.mq.matches && ms - (this.last || 0) > 32) { this.last = ms; this.setState({ t: ms / 1000 }); }
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  unmounted() { cancelAnimationFrame(this.raf); }
+  blob(radius, lobes, amp, turn) {
+    let d = '';
+    for (let i = 0; i <= 200; i++) {
+      const a = i / 200 * Math.PI * 2, r = radius + amp * Math.cos(lobes * a);
+      d += (i ? 'L' : 'M') + (r * Math.cos(a + turn)).toFixed(1) + ' ' + (r * Math.sin(a + turn)).toFixed(1);
+    }
+    return d + 'Z';
+  }
+  stars(run) {
+    const h = (i) => { const x = Math.sin(i * 78.233 + 1) * 43758.5453; return x - Math.floor(x); };
+    return Array.from({ length: 44 }, (_, i) => {
+      const k = i % 22, w = k % 5 === 0 ? 4.5 : 3, len = run ? 14 + h(k + 50) * 22 : w;
+      return { x: Math.round(h(k) * 310 - 155), y: Math.round(h(k + 90) * 320 - 160 + (i > 21 ? 320 : 0)), w, h: len, r: w / 2 };
+    });
+  }
+  count() { const p = this.phase(); return this.state.n ?? (p === 'run' ? 38 : p === 'hot' ? 48 : p === 'done' ? TOTAL : 0); }
+  tick() {
+    const p = this.phase(), own = this.state.phase !== null;
+    if (p === 'hot') {
+      if (!own) return;
+      const c = (this.state.cool ?? 0) + 1;
+      this.setState(c < 32 ? { cool: c } : { cool: 0, cooled: true, phase: 'run' });
+      return;
+    }
+    if (p !== 'run') return;
+    const loop = this.props.loop && !own;
+    if (loop && this.mq.matches) return;
+    const n = this.count() + 1;
+    if (own && n === 48 && !this.state.cooled && this.state.guard !== false) this.setState({ n, phase: 'hot', cool: 0 });
+    else if (n < TOTAL) this.setState({ n });
+    else if (loop) this.setState({ n: 12 });
+    else this.setState({ n: TOTAL, phase: 'done', stopped: false });
+  }
+  toggle(on, flip) {
+    return { on, flip, track: on ? 'var(--pr)' : 'transparent', edge: on ? 'var(--pr)' : 'var(--tv)', side: on ? 'flex-end' : 'flex-start', knob: on ? 'var(--op)' : 'var(--tv)' };
+  }
+  renderVals() {
+    const v = this.core(), t = this.state.t, s = v.stepNo - 1, p = this.phase();
+    const hot = p === 'hot', live = v.isRun || hot, remind = this.state.remind ?? true, tall = !!this.props.tall;
+    let lobes = 9, amp = 9, turn = t * 0.1;
+    if (v.isRun) {
+      const beat = t / 1.6, set = [4, 9, 6, 12, 5, 8];
+      lobes = set[Math.floor(beat) % set.length];
+      amp = t ? Math.abs(Math.sin((beat % 1) * Math.PI)) * (lobes < 6 ? 16 : 11) : 9;
+      turn = t * 0.6;
+    } else if (hot) { lobes = 6; amp = 7 + Math.sin(t * 1.6) * 4; }
+    else if (v.isDone) { lobes = 8; amp = 14; turn = t * 0.25; }
+    else if (v.isSetup) { lobes = [4, 6, 8][s]; amp = 13; turn = t * 0.12; }
+    const end = 6 + 330 * v.pct / 100, wob = hot ? 0 : 4.5;
+    let w = '';
+    for (let x = 6; x <= end; x += 3) w += (w ? 'L' : 'M') + x + ' ' + (14 + Math.sin(x / 7.5 - t * 5) * wob).toFixed(1);
+    const sel = (on) => on ? ['var(--sc)', 'var(--os)'] : ['transparent', 'var(--tx)'];
+    const [pBg, pFg] = sel(v.profile), [fBg, fFg] = sel(v.full);
+    const fins = !v.isSetup || s > 0, bot = !v.isSetup || s > 1, small = v.isSetup && v.showCmd;
+    const rad = (i, len) => (i === 0 ? '24px 24px ' : '8px 8px ') + (i === len - 1 ? '24px 24px' : '8px 8px');
+    const tips = ['You can leave the app. It keeps going in the background.', 'Android usually does this overnight, a few apps at a time.', 'Your data isn’t touched. Only the compiled code changes.', 'Worth repeating after a system update.'];
+    const guard = this.toggle(this.state.guard ?? true, () => this.setState({ guard: !(this.state.guard ?? true) }));
+    const toggles = [
+      { title: 'Pause if it gets too hot', sub: 'Carries on once it cools down', ...guard },
+      { title: 'Heat reminder', sub: 'Shown before each launch', ...this.toggle(remind, () => this.setState({ remind: !remind })) },
+      { title: 'Tell me when it’s done', sub: 'One notification at the end', ...this.toggle(this.state.tell ?? true, () => this.setState({ tell: !(this.state.tell ?? true) })) }
+    ];
+    const open = this.state.faq ?? 0;
+    const faqs = [
+      ['Why does my phone get warm?', 'Compiling apps is heavy work for the processor. It cools down by itself shortly after the end.'],
+      ['Can I use my phone meanwhile?', 'Yes, it runs in the background. Games and video calls will slow it down and add heat.'],
+      ['Does it touch my apps or data?', 'No. Your apps, accounts and files stay as they are. Only the code Android compiles from them changes.'],
+      ['When should I run it again?', 'After a system update, or when you’ve installed or updated many apps.']
+    ];
+    const go = () => this.setState({ phase: 'run', n: 0, stopped: false, cooled: false, cool: 0 });
+    const mins = Math.max(1, Math.ceil((TOTAL - v.n) * 8 / 60));
+    return {
+      ...v, pBg, pFg, fBg, fFg, guard, go,
+      rootCls: this.props.theme === 'light' ? 'lo light' : 'lo', rootH: tall ? '1330px' : '844px',
+      isHome: p === 'home' || p === 'warn' || p === 'settings', isWarn: p === 'warn', isLive: live,
+      isSettings: this.state.settings ?? (p === 'settings'),
+      openSettings: () => this.setState({ settings: true }), closeSettings: () => this.setState({ settings: false }),
+      launch: () => remind ? this.setState({ phase: 'warn' }) : go(),
+      hideNext: !remind, flipHide: () => this.setState({ remind: !remind }),
+      nowTitle: hot ? 'Cooling down' : v.app, nowSub: hot ? 'Starts again by itself in a moment' : 'Compiling now',
+      temp: hot ? 'Hot, paused' : v.n > 30 ? 'Warm' : 'Normal', waveCol: hot ? 'var(--tc)' : 'var(--pr)',
+      mins, took: Math.max(1, Math.round(v.n * 8 / 60)), skipped: this.state.stopped ? TOTAL - v.n + 9 : 9,
+      tip: tips[((this.state.tip ?? 0) + Math.floor(v.n / 32)) % tips.length], nextTip: () => this.setState({ tip: (this.state.tip ?? 0) + 1 }),
+      stopLabel: hot ? 'Stop here' : 'Stop after this app',
+      modes: [['Speed profile', 'Compiles what you actually use. Quicker.', v.profile, v.setProfile], ['Full', 'Compiles everything. Takes longer, runs fastest.', v.full, v.setFull]].map(([title, sub, on, pick], i) => ({ title, sub, on, pick, r: rad(i, 2), ring: on ? '7px solid var(--pr)' : '2px solid var(--tv)' })),
+      toggles: toggles.map((x, i) => ({ ...x, r: rad(i, 3) })),
+      faqs: faqs.map(([q, a], i) => ({ q, a, open: i === open, r: rad(i, 4), tf: i === open ? 'rotate(180deg)' : 'rotate(0deg)', flip: () => this.setState({ faq: i === open ? -1 : i }) })),
+      segs: v.stepList.map((x) => ({ ...x, r: x.now ? '22px' : '12px', bg: x.now ? 'var(--tc)' : x.done ? 'var(--sc)' : 'var(--c1)', fg: x.now ? 'var(--ot)' : x.done ? 'var(--os)' : 'var(--tv)' })),
+      stars: this.stars(v.isRun), starCls: v.isRun ? 'fall' : '', sky: hot ? 'var(--hs)' : 'var(--sp)',
+      shape: this.blob(142, lobes, amp, turn), ring: this.blob(132, 24, 4, 0), badge: this.blob(142, 9, 11, 0),
+      wavePath: w || 'M6 14L6 14', rest: end + 14 < 336 ? 'M' + (end + 14) + ' 14L336 14' : 'M336 14L336 14',
+      heroH: small ? '232px' : v.isSetup ? '300px' : v.isDone ? '316px' : live ? '250px' : '272px',
+      heroTop: small ? '-46px' : v.isSetup ? '-10px' : v.isDone ? '2px' : live ? '-36px' : '-25px',
+      heroScale: small ? 0.7 : v.isSetup ? 0.92 : v.isDone ? 0.9 : live ? 0.77 : 0.83,
+      planetScale: v.isDone ? 0.52 : 1, groundTf: v.isDone ? 'translateY(-330px)' : live ? 'translateY(120px)' : 'translateY(0px)',
+      showRocket: !v.isDone, upCls: v.isRun ? 'liftoff' : '', bobCls: v.isRun ? 'bob' : hot ? 'drift' : '',
+      finOp: fins ? 1 : 0, finTf: fins ? 'translateY(0px)' : 'translateY(24px)', botOp: bot ? 1 : 0, botTf: bot ? 'translateY(0px)' : 'translateY(10px)'
+    };
+  }
+}
+</script>
+</body>
+</html>

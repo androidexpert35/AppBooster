@@ -1,0 +1,310 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+body{margin:0}
+a{color:#B9C3FF}a:hover{color:#FFFFFF}
+.lo{--sf:#11131C;--c1:#1F212C;--c2:#2B2D3A;--tx:#E4E3EE;--tv:#C5C6D4;--pr:#B9C3FF;--op:#14226B;--sc:#414664;--os:#E0E3FF;--tc:#FFB68E;--ot:#4A1D00;--tr:#3A3D4F;--sp:#2D40A8;--hs:#8C3716}
+.lo.light{--sf:#FAF8FF;--c1:#EEEDF7;--c2:#E2E1EE;--tx:#1A1B23;--tv:#454651;--pr:#3D50B5;--op:#FFFFFF;--sc:#DBE0FF;--os:#111B4F;--tc:#FFDCC7;--ot:#4A1D00;--tr:#D3D5E8;--sp:#24358F;--hs:#8C3716}
+.lo button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-radius .3s cubic-bezier(.3,1.6,.5,1),background-color .2s}
+.lo button:active{border-radius:16px!important}
+.lo button:focus-visible{outline:3px solid var(--tx);outline-offset:3px}
+.lo .spring{transition:transform .7s cubic-bezier(.3,1.5,.5,1),top .5s cubic-bezier(.3,1.2,.5,1),height .5s cubic-bezier(.3,1.2,.5,1),opacity .35s}
+.lo .sky{transition:fill .9s}
+.lo .drift{animation:lobob 3.4s ease-in-out infinite alternate}
+.lo .sheet{animation:losheet .5s cubic-bezier(.3,1.2,.5,1)}
+.lo .page{animation:lopage .35s cubic-bezier(.2,.8,.2,1)}
+.lo .row{width:100%;box-sizing:border-box;border:0;text-align:left;color:var(--tx);background:var(--c1);display:flex;align-items:center;gap:16px;padding:14px 18px;min-height:72px}
+.lo .in{animation:loin .45s cubic-bezier(.3,1.4,.5,1)}
+.lo .fall{animation:lofall 1.5s linear infinite}
+.lo .flame{transform-origin:60px 158px;animation:loflame .15s ease-in-out infinite alternate}
+.lo .liftoff{animation:loup 1.3s cubic-bezier(.3,1.3,.5,1)}
+.lo .bob{animation:lobob 1.3s ease-in-out infinite alternate}
+.lo .orbit{animation:lospin 14s linear infinite}
+@keyframes losheet{from{transform:translateY(100%)}}
+@keyframes lopage{from{opacity:0;transform:translateX(40px)}}
+@keyframes loin{from{opacity:0;transform:translateY(16px)}}
+@keyframes lofall{from{transform:translateY(-320px)}to{transform:translateY(0)}}
+@keyframes loflame{from{transform:scaleY(.78)}to{transform:scaleY(1.15)}}
+@keyframes loup{0%{transform:none}25%{transform:translateY(16px) scale(1.1,.88)}60%{transform:translateY(-46px) scale(.93,1.1)}}
+@keyframes lobob{from{transform:translate(-3px,5px) rotate(-2deg)}to{transform:translate(3px,-5px) rotate(2deg)}}
+@keyframes lospin{from{transform:rotate(-40deg)}to{transform:rotate(320deg)}}
+@media (prefers-reduced-motion: reduce){.lo *{animation:none!important;transition:none!important}}
+.lo *{animation:none!important;transition:none!important}</style>
+<div style="display:flex;gap:16px;width:1608px;background:#999">
+<div class="lo" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; padding: 40px 24px 28px; background: var(--sf); color: var(--tx); font-family: 'Lexend', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 48px; flex-shrink: 0">
+    <div style="font-size: 18px; font-weight: 600">OptiDroid</div>
+    <button type="button" aria-label="Settings" style="width: 48px; height: 48px; margin-right: -4px; border: 0; border-radius: 24px; background: var(--c1); color: var(--tx); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="3"></circle><circle cx="8" cy="16" r="3"></circle></svg></button>
+  </div>
+
+  <div class="spring" style="position: relative; width: 342px; height: 300px; flex-shrink: 0">
+    <div class="spring" style="position: absolute; left: 11px; top: -10px; width: 320px; height: 320px; transform: scale(0.92)">
+      <svg class="spring" width="320" height="320" viewBox="-160 -160 320 320" aria-hidden="true" style="position: absolute; inset: 0; transform: scale(1)">
+        <defs><clipPath id="psetup1"><path d="M149.1 42.2L147.6 46.9L145.8 51.4L143.6 55.8L141.2 60.0L138.4 64.0L135.4 67.9L132.2 71.5L128.7 75.0L125.1 78.2L121.3 81.3L117.4 84.1L113.4 86.8L109.4 89.3L105.3 91.6L101.2 93.8L97.1 95.8L93.1 97.8L89.1 99.7L85.2 101.5L81.3 103.3L77.5 105.1L73.7 107.0L70.1 108.8L66.5 110.7L62.9 112.6L59.4 114.6L55.9 116.7L52.4 118.9L48.9 121.1L45.4 123.4L41.8 125.8L38.2 128.1L34.5 130.6L30.7 133.0L26.8 135.4L22.8 137.7L18.6 139.9L14.4 142.1L10.0 144.1L5.6 145.9L1.0 147.5L-3.7 148.9L-8.4 150.1L-13.2 150.9L-18.1 151.4L-23.0 151.7L-27.9 151.5L-32.7 151.1L-37.5 150.3L-42.2 149.1L-46.9 147.6L-51.4 145.8L-55.8 143.6L-60.0 141.2L-64.0 138.4L-67.9 135.4L-71.5 132.2L-75.0 128.7L-78.2 125.1L-81.3 121.3L-84.1 117.4L-86.8 113.4L-89.3 109.4L-91.6 105.3L-93.8 101.2L-95.8 97.1L-97.8 93.1L-99.7 89.1L-101.5 85.2L-103.3 81.3L-105.1 77.5L-107.0 73.7L-108.8 70.1L-110.7 66.5L-112.6 62.9L-114.6 59.4L-116.7 55.9L-118.9 52.4L-121.1 48.9L-123.4 45.4L-125.8 41.8L-128.1 38.2L-130.6 34.5L-133.0 30.7L-135.4 26.8L-137.7 22.8L-139.9 18.6L-142.1 14.4L-144.1 10.0L-145.9 5.6L-147.5 1.0L-148.9 -3.7L-150.1 -8.4L-150.9 -13.2L-151.4 -18.1L-151.7 -23.0L-151.5 -27.9L-151.1 -32.7L-150.3 -37.5L-149.1 -42.2L-147.6 -46.9L-145.8 -51.4L-143.6 -55.8L-141.2 -60.0L-138.4 -64.0L-135.4 -67.9L-132.2 -71.5L-128.7 -75.0L-125.1 -78.2L-121.3 -81.3L-117.4 -84.1L-113.4 -86.8L-109.4 -89.3L-105.3 -91.6L-101.2 -93.8L-97.1 -95.8L-93.1 -97.8L-89.1 -99.7L-85.2 -101.5L-81.3 -103.3L-77.5 -105.1L-73.7 -107.0L-70.1 -108.8L-66.5 -110.7L-62.9 -112.6L-59.4 -114.6L-55.9 -116.7L-52.4 -118.9L-48.9 -121.1L-45.4 -123.4L-41.8 -125.8L-38.2 -128.1L-34.5 -130.6L-30.7 -133.0L-26.8 -135.4L-22.8 -137.7L-18.6 -139.9L-14.4 -142.1L-10.0 -144.1L-5.6 -145.9L-1.0 -147.5L3.7 -148.9L8.4 -150.1L13.2 -150.9L18.1 -151.4L23.0 -151.7L27.9 -151.5L32.7 -151.1L37.5 -150.3L42.2 -149.1L46.9 -147.6L51.4 -145.8L55.8 -143.6L60.0 -141.2L64.0 -138.4L67.9 -135.4L71.5 -132.2L75.0 -128.7L78.2 -125.1L81.3 -121.3L84.1 -117.4L86.8 -113.4L89.3 -109.4L91.6 -105.3L93.8 -101.2L95.8 -97.1L97.8 -93.1L99.7 -89.1L101.5 -85.2L103.3 -81.3L105.1 -77.5L107.0 -73.7L108.8 -70.1L110.7 -66.5L112.6 -62.9L114.6 -59.4L116.7 -55.9L118.9 -52.4L121.1 -48.9L123.4 -45.4L125.8 -41.8L128.1 -38.2L130.6 -34.5L133.0 -30.7L135.4 -26.8L137.7 -22.8L139.9 -18.6L142.1 -14.4L144.1 -10.0L145.9 -5.6L147.5 -1.0L148.9 3.7L150.1 8.4L150.9 13.2L151.4 18.1L151.7 23.0L151.5 27.9L151.1 32.7L150.3 37.5L149.1 42.2Z"></path></clipPath></defs>
+        <g clip-path="url(#psetup1)">
+          <rect x="-160" y="-160" width="320" height="320" class="sky" style="fill: var(--sp)"></rect>
+          <g class="" fill="#FFFFFF">
+            <rect x="14" y="103" width="4.5" height="4.5" rx="2.25"></rect><rect x="79" y="54" width="3" height="3" rx="1.5"></rect><rect x="-44" y="-75" width="3" height="3" rx="1.5"></rect><rect x="42" y="-82" width="3" height="3" rx="1.5"></rect><rect x="26" y="-48" width="3" height="3" rx="1.5"></rect><rect x="-55" y="137" width="4.5" height="4.5" rx="2.25"></rect><rect x="-67" y="22" width="3" height="3" rx="1.5"></rect><rect x="-74" y="88" width="3" height="3" rx="1.5"></rect><rect x="117" y="86" width="3" height="3" rx="1.5"></rect><rect x="6" y="-11" width="3" height="3" rx="1.5"></rect><rect x="-105" y="157" width="4.5" height="4.5" rx="2.25"></rect><rect x="-66" y="-128" width="3" height="3" rx="1.5"></rect><rect x="-14" y="51" width="3" height="3" rx="1.5"></rect><rect x="-120" y="5" width="3" height="3" rx="1.5"></rect><rect x="-117" y="-64" width="3" height="3" rx="1.5"></rect><rect x="124" y="-8" width="4.5" height="4.5" rx="2.25"></rect><rect x="-77" y="138" width="3" height="3" rx="1.5"></rect><rect x="-60" y="91" width="3" height="3" rx="1.5"></rect><rect x="30" y="-15" width="3" height="3" rx="1.5"></rect><rect x="-81" y="44" width="3" height="3" rx="1.5"></rect><rect x="115" y="123" width="4.5" height="4.5" rx="2.25"></rect><rect x="-72" y="69" width="3" height="3" rx="1.5"></rect><rect x="14" y="423" width="4.5" height="4.5" rx="2.25"></rect><rect x="79" y="374" width="3" height="3" rx="1.5"></rect><rect x="-44" y="245" width="3" height="3" rx="1.5"></rect><rect x="42" y="238" width="3" height="3" rx="1.5"></rect><rect x="26" y="272" width="3" height="3" rx="1.5"></rect><rect x="-55" y="457" width="4.5" height="4.5" rx="2.25"></rect><rect x="-67" y="342" width="3" height="3" rx="1.5"></rect><rect x="-74" y="408" width="3" height="3" rx="1.5"></rect><rect x="117" y="406" width="3" height="3" rx="1.5"></rect><rect x="6" y="309" width="3" height="3" rx="1.5"></rect><rect x="-105" y="477" width="4.5" height="4.5" rx="2.25"></rect><rect x="-66" y="192" width="3" height="3" rx="1.5"></rect><rect x="-14" y="371" width="3" height="3" rx="1.5"></rect><rect x="-120" y="325" width="3" height="3" rx="1.5"></rect><rect x="-117" y="256" width="3" height="3" rx="1.5"></rect><rect x="124" y="312" width="4.5" height="4.5" rx="2.25"></rect><rect x="-77" y="458" width="3" height="3" rx="1.5"></rect><rect x="-60" y="411" width="3" height="3" rx="1.5"></rect><rect x="30" y="305" width="3" height="3" rx="1.5"></rect><rect x="-81" y="364" width="3" height="3" rx="1.5"></rect><rect x="115" y="443" width="4.5" height="4.5" rx="2.25"></rect><rect x="-72" y="389" width="3" height="3" rx="1.5"></rect>
+          </g>
+          <g class="spring" style="transform: translateY(0px)"><circle cx="0" cy="330" r="240" fill="#5C74E8"></circle><circle cx="-52" cy="290" r="30" fill="#4259C9"></circle><circle cx="58" cy="350" r="42" fill="#4259C9"></circle><circle cx="-34" cy="408" r="18" fill="#4259C9"></circle></g>
+        </g>
+      </svg>
+
+      
+
+      
+        <div class="" style="position: absolute; left: 82px; top: 14px; width: 156px; height: 260px">
+          <div class="">
+            <svg width="156" height="260" viewBox="0 0 120 200" role="img" aria-label="Android in a rocket" style="overflow: visible">
+              
+              <g class="spring" style="opacity: 0; transform: translateY(24px)"><path d="M34 108C14 118 6 136 10 158c10-8 22-10 32-10zM86 108c20 10 28 28 24 50-10-8-22-10-32-10z" fill="#FFB68E"></path></g>
+              <rect x="44" y="142" width="32" height="18" rx="8" fill="#F0622D"></rect>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H46C34 136 27 114 26 88 24 54 34 24 60 6z" fill="#FFFFFF"></path>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H62c10-16 16-38 16-62 0-34-6-64-18-82z" fill="#DCE1F5"></path>
+              <path d="M60 6c14 10 24 23 29 40H31C36 29 46 16 60 6z" fill="#F0622D"></path>
+              <circle cx="60" cy="88" r="24" fill="#B9C3FF"></circle><circle cx="60" cy="88" r="19.500" fill="#14226B"></circle>
+              <g class="spring" style="opacity: 0; transform: translateY(10px)"><path d="M51 83l-4-6M69 83l4-6" stroke="#5FD080" stroke-width="2.600" stroke-linecap="round"></path><path d="M45.500 97a14.500 14.500 0 0 1 29 0z" fill="#5FD080"></path><circle cx="54" cy="91" r="1.900" fill="#14226B"></circle><circle cx="66" cy="91" r="1.900" fill="#14226B"></circle></g>
+            </svg>
+          </div>
+        </div>
+      
+    </div>
+  </div>
+
+  
+    <div style="display: flex; flex-direction: column; flex-grow: 1">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        
+          <div style="height: 44px; border-radius: 22px; background: var(--tc); color: var(--ot); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)">Install</div>
+        
+          <div style="height: 44px; border-radius: 12px; background: var(--c1); color: var(--tv); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)">Start</div>
+        
+          <div style="height: 44px; border-radius: 12px; background: var(--c1); color: var(--tv); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)">Allow</div>
+        
+      </div>
+      <h1 style="margin: 22px 0 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em">Install Shizuku</h1>
+      <p style="margin: 8px 0 0; font-size: 16px; line-height: 25px; color: var(--tv)">A free, open-source app that lets OptiDroid run Android’s own compiler. No root needed.</p>
+      
+      <button type="button" style="margin-top: auto; height: 64px; border: 0; border-radius: 32px; font-size: 18px; font-weight: 600; background: var(--pr); color: var(--op)">Get Shizuku</button>
+    </div>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+</div>
+
+<div class="lo" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; padding: 40px 24px 28px; background: var(--sf); color: var(--tx); font-family: 'Lexend', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 48px; flex-shrink: 0">
+    <div style="font-size: 18px; font-weight: 600">OptiDroid</div>
+    <button type="button" aria-label="Settings" style="width: 48px; height: 48px; margin-right: -4px; border: 0; border-radius: 24px; background: var(--c1); color: var(--tx); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="3"></circle><circle cx="8" cy="16" r="3"></circle></svg></button>
+  </div>
+
+  <div class="spring" style="position: relative; width: 342px; height: 232px; flex-shrink: 0">
+    <div class="spring" style="position: absolute; left: 11px; top: -46px; width: 320px; height: 320px; transform: scale(0.7)">
+      <svg class="spring" width="320" height="320" viewBox="-160 -160 320 320" aria-hidden="true" style="position: absolute; inset: 0; transform: scale(1)">
+        <defs><clipPath id="psetup"><path d="M149.1 42.2L147.5 46.8L145.3 51.2L142.6 55.4L139.4 59.2L135.8 62.8L131.9 66.1L127.7 69.1L123.4 71.9L119.0 74.4L114.6 76.8L110.3 79.0L106.2 81.2L102.3 83.4L98.6 85.7L95.1 88.1L91.9 90.7L89.0 93.5L86.2 96.5L83.7 99.8L81.3 103.3L79.0 107.2L76.7 111.2L74.3 115.4L71.9 119.6L69.2 124.0L66.4 128.2L63.4 132.4L60.1 136.3L56.5 139.9L52.6 143.1L48.5 145.9L44.1 148.2L39.6 149.8L34.8 150.9L29.9 151.4L25.0 151.3L20.1 150.7L15.2 149.5L10.3 147.9L5.6 145.9L1.0 143.6L-3.5 141.1L-7.8 138.5L-11.9 135.9L-15.9 133.4L-19.8 131.0L-23.7 128.9L-27.5 127.0L-31.3 125.4L-35.2 124.1L-39.1 123.2L-43.2 122.5L-47.4 122.1L-51.8 122.0L-56.4 122.0L-61.1 122.0L-66.0 122.1L-71.0 122.0L-76.1 121.8L-81.3 121.3L-86.3 120.5L-91.3 119.4L-96.1 117.8L-100.7 115.7L-104.9 113.2L-108.8 110.3L-112.3 106.8L-115.3 103.0L-117.8 98.8L-119.9 94.3L-121.5 89.5L-122.6 84.6L-123.4 79.5L-123.8 74.4L-124.0 69.2L-123.9 64.2L-123.8 59.3L-123.6 54.5L-123.4 49.8L-123.4 45.4L-123.6 41.1L-124.0 36.9L-124.8 32.9L-125.8 29.0L-127.2 25.1L-128.9 21.3L-130.8 17.4L-133.0 13.5L-135.4 9.4L-137.9 5.3L-140.4 0.9L-142.8 -3.5L-145.0 -8.1L-147.0 -12.9L-148.6 -17.8L-149.8 -22.7L-150.5 -27.7L-150.6 -32.6L-150.2 -37.5L-149.1 -42.2L-147.5 -46.8L-145.3 -51.2L-142.6 -55.4L-139.4 -59.2L-135.8 -62.8L-131.9 -66.1L-127.7 -69.1L-123.4 -71.9L-119.0 -74.4L-114.6 -76.8L-110.3 -79.0L-106.2 -81.2L-102.3 -83.4L-98.6 -85.7L-95.1 -88.1L-91.9 -90.7L-89.0 -93.5L-86.2 -96.5L-83.7 -99.8L-81.3 -103.3L-79.0 -107.2L-76.7 -111.2L-74.3 -115.4L-71.9 -119.6L-69.2 -124.0L-66.4 -128.2L-63.4 -132.4L-60.1 -136.3L-56.5 -139.9L-52.6 -143.1L-48.5 -145.9L-44.1 -148.2L-39.6 -149.8L-34.8 -150.9L-29.9 -151.4L-25.0 -151.3L-20.1 -150.7L-15.2 -149.5L-10.3 -147.9L-5.6 -145.9L-1.0 -143.6L3.5 -141.1L7.8 -138.5L11.9 -135.9L15.9 -133.4L19.8 -131.0L23.7 -128.9L27.5 -127.0L31.3 -125.4L35.2 -124.1L39.1 -123.2L43.2 -122.5L47.4 -122.1L51.8 -122.0L56.4 -122.0L61.1 -122.0L66.0 -122.1L71.0 -122.0L76.1 -121.8L81.3 -121.3L86.3 -120.5L91.3 -119.4L96.1 -117.8L100.7 -115.7L104.9 -113.2L108.8 -110.3L112.3 -106.8L115.3 -103.0L117.8 -98.8L119.9 -94.3L121.5 -89.5L122.6 -84.6L123.4 -79.5L123.8 -74.4L124.0 -69.2L123.9 -64.2L123.8 -59.3L123.6 -54.5L123.4 -49.8L123.4 -45.4L123.6 -41.1L124.0 -36.9L124.8 -32.9L125.8 -29.0L127.2 -25.1L128.9 -21.3L130.8 -17.4L133.0 -13.5L135.4 -9.4L137.9 -5.3L140.4 -0.9L142.8 3.5L145.0 8.1L147.0 12.9L148.6 17.8L149.8 22.7L150.5 27.7L150.6 32.6L150.2 37.5L149.1 42.2Z"></path></clipPath></defs>
+        <g clip-path="url(#psetup)">
+          <rect x="-160" y="-160" width="320" height="320" class="sky" style="fill: var(--sp)"></rect>
+          <g class="" fill="#FFFFFF">
+            <rect x="14" y="103" width="4.5" height="4.5" rx="2.25"></rect><rect x="79" y="54" width="3" height="3" rx="1.5"></rect><rect x="-44" y="-75" width="3" height="3" rx="1.5"></rect><rect x="42" y="-82" width="3" height="3" rx="1.5"></rect><rect x="26" y="-48" width="3" height="3" rx="1.5"></rect><rect x="-55" y="137" width="4.5" height="4.5" rx="2.25"></rect><rect x="-67" y="22" width="3" height="3" rx="1.5"></rect><rect x="-74" y="88" width="3" height="3" rx="1.5"></rect><rect x="117" y="86" width="3" height="3" rx="1.5"></rect><rect x="6" y="-11" width="3" height="3" rx="1.5"></rect><rect x="-105" y="157" width="4.5" height="4.5" rx="2.25"></rect><rect x="-66" y="-128" width="3" height="3" rx="1.5"></rect><rect x="-14" y="51" width="3" height="3" rx="1.5"></rect><rect x="-120" y="5" width="3" height="3" rx="1.5"></rect><rect x="-117" y="-64" width="3" height="3" rx="1.5"></rect><rect x="124" y="-8" width="4.5" height="4.5" rx="2.25"></rect><rect x="-77" y="138" width="3" height="3" rx="1.5"></rect><rect x="-60" y="91" width="3" height="3" rx="1.5"></rect><rect x="30" y="-15" width="3" height="3" rx="1.5"></rect><rect x="-81" y="44" width="3" height="3" rx="1.5"></rect><rect x="115" y="123" width="4.5" height="4.5" rx="2.25"></rect><rect x="-72" y="69" width="3" height="3" rx="1.5"></rect><rect x="14" y="423" width="4.5" height="4.5" rx="2.25"></rect><rect x="79" y="374" width="3" height="3" rx="1.5"></rect><rect x="-44" y="245" width="3" height="3" rx="1.5"></rect><rect x="42" y="238" width="3" height="3" rx="1.5"></rect><rect x="26" y="272" width="3" height="3" rx="1.5"></rect><rect x="-55" y="457" width="4.5" height="4.5" rx="2.25"></rect><rect x="-67" y="342" width="3" height="3" rx="1.5"></rect><rect x="-74" y="408" width="3" height="3" rx="1.5"></rect><rect x="117" y="406" width="3" height="3" rx="1.5"></rect><rect x="6" y="309" width="3" height="3" rx="1.5"></rect><rect x="-105" y="477" width="4.5" height="4.5" rx="2.25"></rect><rect x="-66" y="192" width="3" height="3" rx="1.5"></rect><rect x="-14" y="371" width="3" height="3" rx="1.5"></rect><rect x="-120" y="325" width="3" height="3" rx="1.5"></rect><rect x="-117" y="256" width="3" height="3" rx="1.5"></rect><rect x="124" y="312" width="4.5" height="4.5" rx="2.25"></rect><rect x="-77" y="458" width="3" height="3" rx="1.5"></rect><rect x="-60" y="411" width="3" height="3" rx="1.5"></rect><rect x="30" y="305" width="3" height="3" rx="1.5"></rect><rect x="-81" y="364" width="3" height="3" rx="1.5"></rect><rect x="115" y="443" width="4.5" height="4.5" rx="2.25"></rect><rect x="-72" y="389" width="3" height="3" rx="1.5"></rect>
+          </g>
+          <g class="spring" style="transform: translateY(0px)"><circle cx="0" cy="330" r="240" fill="#5C74E8"></circle><circle cx="-52" cy="290" r="30" fill="#4259C9"></circle><circle cx="58" cy="350" r="42" fill="#4259C9"></circle><circle cx="-34" cy="408" r="18" fill="#4259C9"></circle></g>
+        </g>
+      </svg>
+
+      
+
+      
+        <div class="" style="position: absolute; left: 82px; top: 14px; width: 156px; height: 260px">
+          <div class="">
+            <svg width="156" height="260" viewBox="0 0 120 200" role="img" aria-label="Android in a rocket" style="overflow: visible">
+              
+              <g class="spring" style="opacity: 1; transform: translateY(0px)"><path d="M34 108C14 118 6 136 10 158c10-8 22-10 32-10zM86 108c20 10 28 28 24 50-10-8-22-10-32-10z" fill="#FFB68E"></path></g>
+              <rect x="44" y="142" width="32" height="18" rx="8" fill="#F0622D"></rect>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H46C34 136 27 114 26 88 24 54 34 24 60 6z" fill="#FFFFFF"></path>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H62c10-16 16-38 16-62 0-34-6-64-18-82z" fill="#DCE1F5"></path>
+              <path d="M60 6c14 10 24 23 29 40H31C36 29 46 16 60 6z" fill="#F0622D"></path>
+              <circle cx="60" cy="88" r="24" fill="#B9C3FF"></circle><circle cx="60" cy="88" r="19.500" fill="#14226B"></circle>
+              <g class="spring" style="opacity: 0; transform: translateY(10px)"><path d="M51 83l-4-6M69 83l4-6" stroke="#5FD080" stroke-width="2.600" stroke-linecap="round"></path><path d="M45.500 97a14.500 14.500 0 0 1 29 0z" fill="#5FD080"></path><circle cx="54" cy="91" r="1.900" fill="#14226B"></circle><circle cx="66" cy="91" r="1.900" fill="#14226B"></circle></g>
+            </svg>
+          </div>
+        </div>
+      
+    </div>
+  </div>
+
+  
+    <div style="display: flex; flex-direction: column; flex-grow: 1">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        
+          <div style="height: 44px; border-radius: 12px; background: var(--sc); color: var(--os); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5L19 7"></path></svg>Install</div>
+        
+          <div style="height: 44px; border-radius: 22px; background: var(--tc); color: var(--ot); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)">Start</div>
+        
+          <div style="height: 44px; border-radius: 12px; background: var(--c1); color: var(--tv); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)">Allow</div>
+        
+      </div>
+      <h1 style="margin: 22px 0 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em">Start Shizuku</h1>
+      <p style="margin: 8px 0 0; font-size: 16px; line-height: 25px; color: var(--tv)">It’s installed, but not running yet. Open it and start the service, or run this from a computer:</p>
+      
+        <div style="margin-top: 16px; background: var(--c1); border-radius: 24px; padding: 14px 18px 4px">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 20px; overflow-wrap: anywhere">adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh</div>
+          <button type="button" style="height: 48px; padding: 0; border: 0; background: transparent; color: var(--pr); font-size: 16px; font-weight: 500">Copy</button>
+        </div>
+      
+      <button type="button" style="margin-top: auto; height: 64px; border: 0; border-radius: 32px; font-size: 18px; font-weight: 600; background: var(--pr); color: var(--op)">Open Shizuku</button>
+    </div>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+</div>
+
+<div class="lo" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; padding: 40px 24px 28px; background: var(--sf); color: var(--tx); font-family: 'Lexend', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 48px; flex-shrink: 0">
+    <div style="font-size: 18px; font-weight: 600">OptiDroid</div>
+    <button type="button" aria-label="Settings" style="width: 48px; height: 48px; margin-right: -4px; border: 0; border-radius: 24px; background: var(--c1); color: var(--tx); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="3"></circle><circle cx="8" cy="16" r="3"></circle></svg></button>
+  </div>
+
+  <div class="spring" style="position: relative; width: 342px; height: 300px; flex-shrink: 0">
+    <div class="spring" style="position: absolute; left: 11px; top: -10px; width: 320px; height: 320px; transform: scale(0.92)">
+      <svg class="spring" width="320" height="320" viewBox="-160 -160 320 320" aria-hidden="true" style="position: absolute; inset: 0; transform: scale(1)">
+        <defs><clipPath id="psetup3"><path d="M149.1 42.2L147.3 46.8L144.7 51.0L141.2 54.8L137.1 58.2L132.5 61.3L127.7 64.0L122.8 66.4L117.9 68.7L113.4 70.9L109.2 73.2L105.6 75.7L102.5 78.4L100.0 81.6L98.0 85.3L96.5 89.4L95.2 93.9L94.1 98.8L93.0 104.1L91.8 109.4L90.3 114.8L88.4 119.9L86.0 124.7L83.1 129.0L79.6 132.5L75.6 135.3L71.1 137.3L66.2 138.3L61.1 138.6L55.8 138.1L50.4 137.0L45.0 135.5L39.8 133.8L34.8 131.9L30.0 130.3L25.5 129.0L21.2 128.2L17.0 128.0L13.0 128.4L9.0 129.6L5.0 131.4L0.9 133.7L-3.4 136.4L-7.8 139.3L-12.5 142.3L-17.3 145.0L-22.3 147.3L-27.4 149.0L-32.5 149.9L-37.4 150.0L-42.2 149.1L-46.8 147.3L-51.0 144.7L-54.8 141.2L-58.2 137.1L-61.3 132.5L-64.0 127.7L-66.4 122.8L-68.7 117.9L-70.9 113.4L-73.2 109.2L-75.7 105.6L-78.4 102.5L-81.6 100.0L-85.3 98.0L-89.4 96.5L-93.9 95.2L-98.8 94.1L-104.1 93.0L-109.4 91.8L-114.8 90.3L-119.9 88.4L-124.7 86.0L-129.0 83.1L-132.5 79.6L-135.3 75.6L-137.3 71.1L-138.3 66.2L-138.6 61.1L-138.1 55.8L-137.0 50.4L-135.5 45.0L-133.8 39.8L-131.9 34.8L-130.3 30.0L-129.0 25.5L-128.2 21.2L-128.0 17.0L-128.4 13.0L-129.6 9.0L-131.4 5.0L-133.7 0.9L-136.4 -3.4L-139.3 -7.8L-142.3 -12.5L-145.0 -17.3L-147.3 -22.3L-149.0 -27.4L-149.9 -32.5L-150.0 -37.4L-149.1 -42.2L-147.3 -46.8L-144.7 -51.0L-141.2 -54.8L-137.1 -58.2L-132.5 -61.3L-127.7 -64.0L-122.8 -66.4L-117.9 -68.7L-113.4 -70.9L-109.2 -73.2L-105.6 -75.7L-102.5 -78.4L-100.0 -81.6L-98.0 -85.3L-96.5 -89.4L-95.2 -93.9L-94.1 -98.8L-93.0 -104.1L-91.8 -109.4L-90.3 -114.8L-88.4 -119.9L-86.0 -124.7L-83.1 -129.0L-79.6 -132.5L-75.6 -135.3L-71.1 -137.3L-66.2 -138.3L-61.1 -138.6L-55.8 -138.1L-50.4 -137.0L-45.0 -135.5L-39.8 -133.8L-34.8 -131.9L-30.0 -130.3L-25.5 -129.0L-21.2 -128.2L-17.0 -128.0L-13.0 -128.4L-9.0 -129.6L-5.0 -131.4L-0.9 -133.7L3.4 -136.4L7.8 -139.3L12.5 -142.3L17.3 -145.0L22.3 -147.3L27.4 -149.0L32.5 -149.9L37.4 -150.0L42.2 -149.1L46.8 -147.3L51.0 -144.7L54.8 -141.2L58.2 -137.1L61.3 -132.5L64.0 -127.7L66.4 -122.8L68.7 -117.9L70.9 -113.4L73.2 -109.2L75.7 -105.6L78.4 -102.5L81.6 -100.0L85.3 -98.0L89.4 -96.5L93.9 -95.2L98.8 -94.1L104.1 -93.0L109.4 -91.8L114.8 -90.3L119.9 -88.4L124.7 -86.0L129.0 -83.1L132.5 -79.6L135.3 -75.6L137.3 -71.1L138.3 -66.2L138.6 -61.1L138.1 -55.8L137.0 -50.4L135.5 -45.0L133.8 -39.8L131.9 -34.8L130.3 -30.0L129.0 -25.5L128.2 -21.2L128.0 -17.0L128.4 -13.0L129.6 -9.0L131.4 -5.0L133.7 -0.9L136.4 3.4L139.3 7.8L142.3 12.5L145.0 17.3L147.3 22.3L149.0 27.4L149.9 32.5L150.0 37.4L149.1 42.2Z"></path></clipPath></defs>
+        <g clip-path="url(#psetup3)">
+          <rect x="-160" y="-160" width="320" height="320" class="sky" style="fill: var(--sp)"></rect>
+          <g class="" fill="#FFFFFF">
+            <rect x="14" y="103" width="4.5" height="4.5" rx="2.25"></rect><rect x="79" y="54" width="3" height="3" rx="1.5"></rect><rect x="-44" y="-75" width="3" height="3" rx="1.5"></rect><rect x="42" y="-82" width="3" height="3" rx="1.5"></rect><rect x="26" y="-48" width="3" height="3" rx="1.5"></rect><rect x="-55" y="137" width="4.5" height="4.5" rx="2.25"></rect><rect x="-67" y="22" width="3" height="3" rx="1.5"></rect><rect x="-74" y="88" width="3" height="3" rx="1.5"></rect><rect x="117" y="86" width="3" height="3" rx="1.5"></rect><rect x="6" y="-11" width="3" height="3" rx="1.5"></rect><rect x="-105" y="157" width="4.5" height="4.5" rx="2.25"></rect><rect x="-66" y="-128" width="3" height="3" rx="1.5"></rect><rect x="-14" y="51" width="3" height="3" rx="1.5"></rect><rect x="-120" y="5" width="3" height="3" rx="1.5"></rect><rect x="-117" y="-64" width="3" height="3" rx="1.5"></rect><rect x="124" y="-8" width="4.5" height="4.5" rx="2.25"></rect><rect x="-77" y="138" width="3" height="3" rx="1.5"></rect><rect x="-60" y="91" width="3" height="3" rx="1.5"></rect><rect x="30" y="-15" width="3" height="3" rx="1.5"></rect><rect x="-81" y="44" width="3" height="3" rx="1.5"></rect><rect x="115" y="123" width="4.5" height="4.5" rx="2.25"></rect><rect x="-72" y="69" width="3" height="3" rx="1.5"></rect><rect x="14" y="423" width="4.5" height="4.5" rx="2.25"></rect><rect x="79" y="374" width="3" height="3" rx="1.5"></rect><rect x="-44" y="245" width="3" height="3" rx="1.5"></rect><rect x="42" y="238" width="3" height="3" rx="1.5"></rect><rect x="26" y="272" width="3" height="3" rx="1.5"></rect><rect x="-55" y="457" width="4.5" height="4.5" rx="2.25"></rect><rect x="-67" y="342" width="3" height="3" rx="1.5"></rect><rect x="-74" y="408" width="3" height="3" rx="1.5"></rect><rect x="117" y="406" width="3" height="3" rx="1.5"></rect><rect x="6" y="309" width="3" height="3" rx="1.5"></rect><rect x="-105" y="477" width="4.5" height="4.5" rx="2.25"></rect><rect x="-66" y="192" width="3" height="3" rx="1.5"></rect><rect x="-14" y="371" width="3" height="3" rx="1.5"></rect><rect x="-120" y="325" width="3" height="3" rx="1.5"></rect><rect x="-117" y="256" width="3" height="3" rx="1.5"></rect><rect x="124" y="312" width="4.5" height="4.5" rx="2.25"></rect><rect x="-77" y="458" width="3" height="3" rx="1.5"></rect><rect x="-60" y="411" width="3" height="3" rx="1.5"></rect><rect x="30" y="305" width="3" height="3" rx="1.5"></rect><rect x="-81" y="364" width="3" height="3" rx="1.5"></rect><rect x="115" y="443" width="4.5" height="4.5" rx="2.25"></rect><rect x="-72" y="389" width="3" height="3" rx="1.5"></rect>
+          </g>
+          <g class="spring" style="transform: translateY(0px)"><circle cx="0" cy="330" r="240" fill="#5C74E8"></circle><circle cx="-52" cy="290" r="30" fill="#4259C9"></circle><circle cx="58" cy="350" r="42" fill="#4259C9"></circle><circle cx="-34" cy="408" r="18" fill="#4259C9"></circle></g>
+        </g>
+      </svg>
+
+      
+
+      
+        <div class="" style="position: absolute; left: 82px; top: 14px; width: 156px; height: 260px">
+          <div class="">
+            <svg width="156" height="260" viewBox="0 0 120 200" role="img" aria-label="Android in a rocket" style="overflow: visible">
+              
+              <g class="spring" style="opacity: 1; transform: translateY(0px)"><path d="M34 108C14 118 6 136 10 158c10-8 22-10 32-10zM86 108c20 10 28 28 24 50-10-8-22-10-32-10z" fill="#FFB68E"></path></g>
+              <rect x="44" y="142" width="32" height="18" rx="8" fill="#F0622D"></rect>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H46C34 136 27 114 26 88 24 54 34 24 60 6z" fill="#FFFFFF"></path>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H62c10-16 16-38 16-62 0-34-6-64-18-82z" fill="#DCE1F5"></path>
+              <path d="M60 6c14 10 24 23 29 40H31C36 29 46 16 60 6z" fill="#F0622D"></path>
+              <circle cx="60" cy="88" r="24" fill="#B9C3FF"></circle><circle cx="60" cy="88" r="19.500" fill="#14226B"></circle>
+              <g class="spring" style="opacity: 1; transform: translateY(0px)"><path d="M51 83l-4-6M69 83l4-6" stroke="#5FD080" stroke-width="2.600" stroke-linecap="round"></path><path d="M45.500 97a14.500 14.500 0 0 1 29 0z" fill="#5FD080"></path><circle cx="54" cy="91" r="1.900" fill="#14226B"></circle><circle cx="66" cy="91" r="1.900" fill="#14226B"></circle></g>
+            </svg>
+          </div>
+        </div>
+      
+    </div>
+  </div>
+
+  
+    <div style="display: flex; flex-direction: column; flex-grow: 1">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+        
+          <div style="height: 44px; border-radius: 12px; background: var(--sc); color: var(--os); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5L19 7"></path></svg>Install</div>
+        
+          <div style="height: 44px; border-radius: 12px; background: var(--sc); color: var(--os); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5L19 7"></path></svg>Start</div>
+        
+          <div style="height: 44px; border-radius: 22px; background: var(--tc); color: var(--ot); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; transition: background-color .3s, border-radius .4s cubic-bezier(.3,1.6,.5,1)">Allow</div>
+        
+      </div>
+      <h1 style="margin: 22px 0 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em">Allow OptiDroid</h1>
+      <p style="margin: 8px 0 0; font-size: 16px; line-height: 25px; color: var(--tv)">Shizuku is running. It will ask you once whether OptiDroid may use it.</p>
+      
+      <button type="button" style="margin-top: auto; height: 64px; border: 0; border-radius: 32px; font-size: 18px; font-weight: 600; background: var(--pr); color: var(--op)">Allow access</button>
+    </div>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+</div>
+
+<div class="lo" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; padding: 40px 24px 28px; background: var(--sf); color: var(--tx); font-family: 'Lexend', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 48px; flex-shrink: 0">
+    <div style="font-size: 18px; font-weight: 600">OptiDroid</div>
+    <button type="button" aria-label="Settings" style="width: 48px; height: 48px; margin-right: -4px; border: 0; border-radius: 24px; background: var(--c1); color: var(--tx); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"></path><circle cx="16" cy="8" r="3"></circle><circle cx="8" cy="16" r="3"></circle></svg></button>
+  </div>
+
+  <div class="spring" style="position: relative; width: 342px; height: 272px; flex-shrink: 0">
+    <div class="spring" style="position: absolute; left: 11px; top: -25px; width: 320px; height: 320px; transform: scale(0.83)">
+      <svg class="spring" width="320" height="320" viewBox="-160 -160 320 320" aria-hidden="true" style="position: absolute; inset: 0; transform: scale(1)">
+        <defs><clipPath id="phome"><path d="M147.0 34.4L145.5 38.9L143.2 43.2L140.2 47.1L136.7 50.8L132.8 54.1L128.7 57.2L124.7 60.2L120.8 63.1L117.3 66.0L114.2 69.1L111.6 72.4L109.5 76.0L107.8 80.0L106.5 84.3L105.4 89.0L104.3 93.8L103.1 98.8L101.7 103.8L99.9 108.5L97.6 113.0L94.7 116.9L91.3 120.2L87.4 122.9L83.0 124.8L78.2 126.1L73.2 126.7L68.1 126.8L62.9 126.7L57.9 126.3L53.0 126.0L48.4 125.9L44.0 126.2L39.8 126.9L35.9 128.2L32.0 130.1L28.2 132.5L24.4 135.2L20.5 138.3L16.4 141.3L12.2 144.3L7.8 146.9L3.2 148.9L-1.5 150.3L-6.3 150.8L-11.0 150.5L-15.6 149.3L-20.1 147.4L-24.4 144.8L-28.5 141.7L-32.4 138.3L-36.1 134.7L-39.6 131.3L-43.1 128.2L-46.6 125.5L-50.2 123.3L-54.1 121.6L-58.2 120.4L-62.5 119.7L-67.2 119.3L-72.1 119.1L-77.1 118.9L-82.3 118.5L-87.4 117.7L-92.2 116.5L-96.8 114.6L-100.9 112.1L-104.4 109.0L-107.4 105.2L-109.7 101.0L-111.5 96.3L-112.7 91.3L-113.5 86.2L-114.1 81.2L-114.6 76.2L-115.2 71.5L-116.1 67.1L-117.4 63.0L-119.1 59.2L-121.4 55.6L-124.2 52.3L-127.4 49.0L-131.0 45.7L-134.7 42.3L-138.4 38.7L-141.9 34.9L-144.9 30.9L-147.4 26.6L-149.1 22.1L-150.0 17.4L-150.0 12.7L-149.2 7.9L-147.7 3.2L-145.6 -1.5L-143.0 -5.9L-140.2 -10.2L-137.4 -14.4L-134.8 -18.4L-132.5 -22.4L-130.7 -26.3L-129.5 -30.3L-128.8 -34.5L-128.7 -38.8L-129.0 -43.3L-129.5 -48.1L-130.2 -53.1L-130.8 -58.2L-131.1 -63.3L-131.0 -68.4L-130.2 -73.3L-128.8 -77.9L-126.7 -82.2L-123.8 -86.0L-120.3 -89.2L-116.1 -92.0L-111.6 -94.2L-106.8 -96.1L-101.9 -97.7L-97.1 -99.1L-92.4 -100.4L-88.1 -101.9L-84.1 -103.7L-80.5 -105.9L-77.2 -108.6L-74.3 -111.7L-71.5 -115.2L-68.9 -119.2L-66.2 -123.4L-63.4 -127.7L-60.4 -131.9L-57.1 -135.8L-53.5 -139.2L-49.5 -142.0L-45.2 -144.0L-40.6 -145.3L-35.8 -145.7L-30.9 -145.3L-26.0 -144.3L-21.1 -142.7L-16.3 -140.8L-11.7 -138.7L-7.2 -136.8L-2.9 -135.0L1.3 -133.7L5.5 -133.0L9.7 -132.8L13.9 -133.1L18.3 -134.0L22.8 -135.3L27.5 -136.7L32.4 -138.3L37.3 -139.6L42.4 -140.6L47.4 -141.0L52.3 -140.7L57.0 -139.7L61.3 -137.9L65.3 -135.3L69.0 -132.0L72.1 -128.1L75.0 -123.9L77.4 -119.4L79.7 -114.8L81.9 -110.4L84.1 -106.2L86.4 -102.4L89.1 -99.0L92.0 -96.1L95.4 -93.5L99.3 -91.3L103.5 -89.4L108.0 -87.5L112.6 -85.6L117.3 -83.4L121.9 -81.0L126.1 -78.2L129.8 -75.0L132.9 -71.3L135.2 -67.2L136.8 -62.7L137.6 -57.9L137.7 -52.9L137.2 -47.8L136.3 -42.8L135.1 -37.8L133.9 -32.9L132.9 -28.3L132.1 -23.8L131.8 -19.5L132.1 -15.3L133.0 -11.2L134.4 -7.1L136.2 -2.9L138.4 1.4L140.8 5.8L143.0 10.4L145.0 15.2L146.6 20.0L147.5 24.9L147.7 29.7L147.0 34.4Z"></path></clipPath></defs>
+        <g clip-path="url(#phome)">
+          <rect x="-160" y="-160" width="320" height="320" class="sky" style="fill: var(--sp)"></rect>
+          <g class="" fill="#FFFFFF">
+            <rect x="14" y="103" width="4.5" height="4.5" rx="2.25"></rect><rect x="79" y="54" width="3" height="3" rx="1.5"></rect><rect x="-44" y="-75" width="3" height="3" rx="1.5"></rect><rect x="42" y="-82" width="3" height="3" rx="1.5"></rect><rect x="26" y="-48" width="3" height="3" rx="1.5"></rect><rect x="-55" y="137" width="4.5" height="4.5" rx="2.25"></rect><rect x="-67" y="22" width="3" height="3" rx="1.5"></rect><rect x="-74" y="88" width="3" height="3" rx="1.5"></rect><rect x="117" y="86" width="3" height="3" rx="1.5"></rect><rect x="6" y="-11" width="3" height="3" rx="1.5"></rect><rect x="-105" y="157" width="4.5" height="4.5" rx="2.25"></rect><rect x="-66" y="-128" width="3" height="3" rx="1.5"></rect><rect x="-14" y="51" width="3" height="3" rx="1.5"></rect><rect x="-120" y="5" width="3" height="3" rx="1.5"></rect><rect x="-117" y="-64" width="3" height="3" rx="1.5"></rect><rect x="124" y="-8" width="4.5" height="4.5" rx="2.25"></rect><rect x="-77" y="138" width="3" height="3" rx="1.5"></rect><rect x="-60" y="91" width="3" height="3" rx="1.5"></rect><rect x="30" y="-15" width="3" height="3" rx="1.5"></rect><rect x="-81" y="44" width="3" height="3" rx="1.5"></rect><rect x="115" y="123" width="4.5" height="4.5" rx="2.25"></rect><rect x="-72" y="69" width="3" height="3" rx="1.5"></rect><rect x="14" y="423" width="4.5" height="4.5" rx="2.25"></rect><rect x="79" y="374" width="3" height="3" rx="1.5"></rect><rect x="-44" y="245" width="3" height="3" rx="1.5"></rect><rect x="42" y="238" width="3" height="3" rx="1.5"></rect><rect x="26" y="272" width="3" height="3" rx="1.5"></rect><rect x="-55" y="457" width="4.5" height="4.5" rx="2.25"></rect><rect x="-67" y="342" width="3" height="3" rx="1.5"></rect><rect x="-74" y="408" width="3" height="3" rx="1.5"></rect><rect x="117" y="406" width="3" height="3" rx="1.5"></rect><rect x="6" y="309" width="3" height="3" rx="1.5"></rect><rect x="-105" y="477" width="4.5" height="4.5" rx="2.25"></rect><rect x="-66" y="192" width="3" height="3" rx="1.5"></rect><rect x="-14" y="371" width="3" height="3" rx="1.5"></rect><rect x="-120" y="325" width="3" height="3" rx="1.5"></rect><rect x="-117" y="256" width="3" height="3" rx="1.5"></rect><rect x="124" y="312" width="4.5" height="4.5" rx="2.25"></rect><rect x="-77" y="458" width="3" height="3" rx="1.5"></rect><rect x="-60" y="411" width="3" height="3" rx="1.5"></rect><rect x="30" y="305" width="3" height="3" rx="1.5"></rect><rect x="-81" y="364" width="3" height="3" rx="1.5"></rect><rect x="115" y="443" width="4.5" height="4.5" rx="2.25"></rect><rect x="-72" y="389" width="3" height="3" rx="1.5"></rect>
+          </g>
+          <g class="spring" style="transform: translateY(0px)"><circle cx="0" cy="330" r="240" fill="#5C74E8"></circle><circle cx="-52" cy="290" r="30" fill="#4259C9"></circle><circle cx="58" cy="350" r="42" fill="#4259C9"></circle><circle cx="-34" cy="408" r="18" fill="#4259C9"></circle></g>
+        </g>
+      </svg>
+
+      
+
+      
+        <div class="" style="position: absolute; left: 82px; top: 14px; width: 156px; height: 260px">
+          <div class="">
+            <svg width="156" height="260" viewBox="0 0 120 200" role="img" aria-label="Android in a rocket" style="overflow: visible">
+              
+              <g class="spring" style="opacity: 1; transform: translateY(0px)"><path d="M34 108C14 118 6 136 10 158c10-8 22-10 32-10zM86 108c20 10 28 28 24 50-10-8-22-10-32-10z" fill="#FFB68E"></path></g>
+              <rect x="44" y="142" width="32" height="18" rx="8" fill="#F0622D"></rect>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H46C34 136 27 114 26 88 24 54 34 24 60 6z" fill="#FFFFFF"></path>
+              <path d="M60 6c26 18 36 48 34 82-1 26-8 48-20 62H62c10-16 16-38 16-62 0-34-6-64-18-82z" fill="#DCE1F5"></path>
+              <path d="M60 6c14 10 24 23 29 40H31C36 29 46 16 60 6z" fill="#F0622D"></path>
+              <circle cx="60" cy="88" r="24" fill="#B9C3FF"></circle><circle cx="60" cy="88" r="19.500" fill="#14226B"></circle>
+              <g class="spring" style="opacity: 1; transform: translateY(0px)"><path d="M51 83l-4-6M69 83l4-6" stroke="#5FD080" stroke-width="2.600" stroke-linecap="round"></path><path d="M45.500 97a14.500 14.500 0 0 1 29 0z" fill="#5FD080"></path><circle cx="54" cy="91" r="1.900" fill="#14226B"></circle><circle cx="66" cy="91" r="1.900" fill="#14226B"></circle></g>
+            </svg>
+          </div>
+        </div>
+      
+    </div>
+  </div>
+
+  
+
+  
+    <div class="in" style="display: flex; flex-direction: column; flex-grow: 1">
+      <h1 style="margin: 8px 0 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em">96 apps ready<br>for launch</h1>
+      <p style="margin: 6px 0 14px; font-size: 16px; line-height: 24px; color: var(--tv)">Last optimized 12 days ago</p>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px"><div style="background: var(--c1); border-radius: 24px 8px 8px 24px; padding: 12px 16px"><div style="font-size: 18px; line-height: 24px; font-weight: 600">96</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">To do</div></div><div style="background: var(--c1); border-radius: 8px 8px 8px 8px; padding: 12px 16px"><div style="font-size: 18px; line-height: 24px; font-weight: 600">37</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">Optimized</div></div><div style="background: var(--c1); border-radius: 8px 24px 24px 8px; padding: 12px 16px"><div style="font-size: 18px; line-height: 24px; font-weight: 600">9</div><div style="font-size: 13px; line-height: 18px; color: var(--tv)">Rarely used</div></div></div>
+      <div role="group" aria-label="Optimization mode" style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 28px; background: var(--c1)">
+        <button type="button" aria-pressed="true" style="height: 48px; border: 0; border-radius: 24px; background: var(--sc); color: var(--os); font-size: 15px; font-weight: 500">Speed profile</button>
+        <button type="button" aria-pressed="false" style="height: 48px; border: 0; border-radius: 24px; background: transparent; color: var(--tx); font-size: 15px; font-weight: 500">Full</button>
+      </div>
+      <p style="margin: 8px 0 14px; font-size: 14px; line-height: 20px; color: var(--tv)">Compiles what you actually use. Quicker.</p>
+      <button type="button" style="height: 64px; border: 0; border-radius: 32px; font-size: 18px; font-weight: 600; background: var(--pr); color: var(--op)">Launch</button>
+    </div>
+  
+
+  
+
+  
+
+  
+
+  
+</div>
+</div>
