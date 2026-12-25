@@ -56,7 +56,7 @@ It's like defragmenting your phone's app layer. Safe, effective, and built on th
 • Works on any Android 8.0+ device
 
 🎨 Beautiful Modern UI
-• Material Design 3 with dynamic color theming
+• Material Design 3 Expressive with an animated rocket
 • Smooth animations on every interaction
 • Full dark mode support
 • Available in English and Italian
@@ -113,3 +113,12 @@ OptiDroid - App Optimizer
 optimizer, performance, speed, boost, dex2oat, ART, compiler, app optimizer, phone speed, battery, android optimizer, shizuku, dexopt
 ```
 
+---
+
+## Graphics (in `docs/store/`)
+
+| File | Play Console field | Size |
+|---|---|---|
+| `icon-512.png` | App icon | 512 × 512 |
+| `feature-graphic.png` | Feature graphic | 1024 × 500 |
+| `01-ready.png` … `07-log.png` | Phone screenshots, in this order | 1080 × 1920 |
