@@ -23,6 +23,8 @@
     -->
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
+        <!-- Shizuku-compatible fork with its own package name and permission. -->
+        <package android:name="com.churan.shizako" />
         <!-- Launchable apps: icons/labels in the UI and fallback when `pm list packages` fails. -->
         <intent>
             <action android:name="android.intent.action.MAIN" />

@@ -1,14 +1,17 @@
 package com.tony.appbooster.data.client
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.PermissionInfo
 import com.tony.appbooster.domain.model.shizuku.ShizukuState
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.After
@@ -16,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import rikka.shizuku.Shizuku
+import rikka.shizuku.ShizukuProvider
 
 /**
  * Unit tests for the state-detection logic of [ShizukuShellClientImpl].
@@ -46,6 +50,9 @@ class ShizukuShellClientImplTest {
         packageManager = mockk(relaxed = true)
         context = mockk(relaxed = true)
         every { context.packageManager } returns packageManager
+        every { packageManager.getPackageInfo(any<String>(), any<Int>()) } throws PackageManager.NameNotFoundException()
+        every { packageManager.getPermissionInfo(any(), any()) } throws PackageManager.NameNotFoundException()
+        every { packageManager.getLaunchIntentForPackage(any()) } returns null
     }
 
     @After
@@ -90,7 +97,53 @@ class ShizukuShellClientImplTest {
         assertEquals(ShizukuState.NotInstalled, createClient().state.value)
     }
 
+    @Test
+    fun `binder dead and Shizako present then NotRunning`() {
+        every { Shizuku.pingBinder() } returns false
+        every { packageManager.getPackageInfo("com.churan.shizako", 0) } returns PackageInfo()
+
+        assertEquals(ShizukuState.NotRunning, createClient().state.value)
+    }
+
+    @Test
+    fun `renamed Shizuku is detected and opened through its permission`() {
+        val launchIntent = mockk<Intent>(relaxed = true)
+        every { Shizuku.pingBinder() } returns false
+        every { packageManager.getPermissionInfo(ShizukuProvider.PERMISSION, 0) } returns
+            PermissionInfo().apply { packageName = RENAMED_PACKAGE }
+        every { packageManager.getPackageInfo(RENAMED_PACKAGE, 0) } returns PackageInfo()
+        every { packageManager.getLaunchIntentForPackage(RENAMED_PACKAGE) } returns launchIntent
+
+        val client = createClient()
+        assertEquals(ShizukuState.NotRunning, client.state.value)
+
+        client.openShizukuApp()
+        verify(exactly = 1) { context.startActivity(launchIntent) }
+    }
+
+    @Test
+    fun `renamed Shizuku in another profile is not installed`() {
+        every { Shizuku.pingBinder() } returns false
+        every { packageManager.getPermissionInfo(ShizukuProvider.PERMISSION, 0) } returns
+            PermissionInfo().apply { packageName = RENAMED_PACKAGE }
+
+        assertEquals(ShizukuState.NotInstalled, createClient().state.value)
+    }
+
+    @Test
+    fun `official Shizuku is opened before other variants`() {
+        val officialIntent = mockk<Intent>(relaxed = true)
+        every { Shizuku.pingBinder() } returns false
+        every { packageManager.getPackageInfo(any<String>(), any<Int>()) } returns PackageInfo()
+        every { packageManager.getLaunchIntentForPackage(any()) } returns mockk(relaxed = true)
+        every { packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE) } returns officialIntent
+
+        createClient().openShizukuApp()
+        verify(exactly = 1) { context.startActivity(officialIntent) }
+    }
+
     private companion object {
+        const val RENAMED_PACKAGE = "moe.shizuku.privileged.api.x7k9p"
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
     }
 }
