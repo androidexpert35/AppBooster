@@ -14,7 +14,7 @@
     <string name="settings_shizuku_error_title">Shizuku non risponde</string>
 
     <string name="settings_mode_section">Modalità di ottimizzazione</string>
-    <string name="settings_mode_speed_title">Speed profile</string>
+    <string name="settings_mode_speed_title">Profilo d’uso</string>
     <string name="settings_mode_speed_body">Compila quello che usi davvero. Più veloce.</string>
     <string name="settings_mode_full_title">Completa</string>
     <string name="settings_mode_full_body">Compila tutto. Richiede più tempo, ma le app vanno al massimo.</string>

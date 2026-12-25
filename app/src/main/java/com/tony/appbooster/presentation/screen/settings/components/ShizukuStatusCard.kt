@@ -68,8 +68,8 @@ fun ShizukuStatusCard(state: ShizukuState, modifier: Modifier = Modifier) {
             ScallopBadge(
                 icon = if (ready) Icons.Rounded.Check else Icons.Rounded.PriorityHigh,
                 side = 56.dp,
-                container = if (ready) colors.primary else colors.tertiary,
-                content = if (ready) colors.onPrimary else colors.onTertiary
+                container = if (ready) colors.primary else colors.onTertiaryContainer,
+                content = if (ready) colors.onPrimary else colors.tertiaryContainer
             )
             Column {
                 Text(title, style = MaterialTheme.typography.titleLarge)

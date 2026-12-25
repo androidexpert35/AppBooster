@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -94,7 +96,8 @@ fun TileRow(
                     Text(tile.value, style = MaterialTheme.typography.titleLarge)
                     Text(
                         tile.label,
-                        style = MaterialTheme.typography.bodySmall,
+                        // Long words break at a syllable when text is enlarged.
+                        style = MaterialTheme.typography.bodySmall.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.safeDrawing
@@ -29,14 +31,18 @@ private val MaxContentWidth = 600.dp
  * Surface of a secondary screen: keeps clear of the system bars and cutouts, and centres a column
  * no wider than 600 dp.
  *
+ * @param drawBehindNavigation True when the content scrolls behind the navigation bar and adds its own bottom inset.
  * @param content Header and body of the screen.
  */
 @Composable
-fun SettingsPage(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun SettingsPage(modifier: Modifier = Modifier, drawBehindNavigation: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(
             Modifier
-                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .windowInsetsPadding(
+                    if (drawBehindNavigation) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+                    else WindowInsets.safeDrawing
+                )
                 .fillMaxSize(),
             contentAlignment = Alignment.TopCenter
         ) {
