@@ -37,6 +37,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.Hyphens
@@ -168,7 +170,14 @@ fun ExpandRow(
 ) {
     val angle by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
     Surface(modifier.fillMaxWidth(), shape = shape, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.toggleable(expanded, role = Role.Button, onValueChange = { onToggle() })) {
+        Column(
+            Modifier
+                .semantics {
+                    // Announced as expanded or collapsed rather than checked.
+                    if (expanded) collapse { onToggle(); true } else expand { onToggle(); true }
+                }
+                .clickable(role = Role.Button, onClick = onToggle)
+        ) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,

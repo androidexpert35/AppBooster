@@ -21,6 +21,7 @@ import com.tony.appbooster.presentation.screen.dashboard.DashboardPhase
 import com.tony.appbooster.presentation.screen.dashboard.calendarDaysBetween
 import com.tony.appbooster.presentation.ui.components.ModeToggle
 import com.tony.appbooster.presentation.ui.components.PrimaryButton
+import com.tony.appbooster.presentation.ui.components.QuietButton
 import com.tony.appbooster.presentation.ui.components.SecondaryButton
 import com.tony.appbooster.presentation.ui.components.Tile
 import com.tony.appbooster.presentation.ui.components.TileRow
@@ -139,8 +140,10 @@ internal fun ColumnScope.IdleActions(
             PrimaryButton(stringResource(R.string.dash_launch), { onLaunch(false) })
         }
 
-        DashboardPhase.ALL_OPTIMIZED ->
+        DashboardPhase.ALL_OPTIMIZED -> {
             SecondaryButton(stringResource(R.string.dash_reoptimize_all), { onLaunch(true) })
+            QuietButton(stringResource(R.string.dash_check_again), onAnalyze)
+        }
 
         DashboardPhase.ANALYZING -> SecondaryButton(stringResource(R.string.dash_cancel), onStopAnalysis)
 

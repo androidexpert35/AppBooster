@@ -143,6 +143,14 @@ class AdbRepositoryImpl @Inject constructor(
         onFailure = { Resource.Error(ResourceError.LogicError(it.message)) }
     )
 
+    override fun reportOptimizationNotStarted(message: String?) {
+        logger.addLogEntry(LogEntryType.ERROR, messageKey = LogMessageKey.OPTIMIZATION_FAILED, detail = message)
+        _optimizationProgress.value = OptimizationProgress(
+            runId = System.currentTimeMillis(),
+            result = OptimizationResult.Failed(message)
+        )
+    }
+
     /**
      * Requests cancellation of the ongoing analysis scan, if any.
      *

@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tony.appbooster.R
 import com.tony.appbooster.domain.model.common.OptimizationAnalysis
@@ -70,6 +71,11 @@ fun DashboardScreen(viewModel: MainViewModel, onOpenSettings: () -> Unit = {}) {
                     is MainUiEffect.ShowSnackbar -> snackbarHostState.showSnackbar(effect.message)
                 }
             }
+        }
+
+        LifecycleResumeEffect(viewModel) {
+            viewModel.onEvent(MainUiEvent.OnScreenResumed)
+            onPauseOrDispose {}
         }
 
         Box(Modifier.fillMaxSize()) {

@@ -13,10 +13,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
@@ -63,6 +65,12 @@ class ShizukuSetupViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isCheckingState = true) }
             refreshShizukuState()
+            // On a cold start Shizuku connects a moment after the first check.
+            if (!_uiState.value.isFirstCheckDone && observeShizukuState().value == ShizukuState.NotRunning) {
+                withTimeoutOrNull(FIRST_CONNECTION_GRACE_MS) {
+                    observeShizukuState().first { it != ShizukuState.NotRunning }
+                }
+            }
             // Read the flow directly: its collector may not have run yet for this refresh.
             _uiState.update {
                 it.copy(isCheckingState = false, isFirstCheckDone = true)
@@ -115,5 +123,6 @@ class ShizukuSetupViewModel @Inject constructor(
 
     companion object {
         private const val TAG = "ShizukuSetupViewModel"
+        private const val FIRST_CONNECTION_GRACE_MS = 500L
     }
 }

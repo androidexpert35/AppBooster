@@ -71,7 +71,8 @@ fun MainUiModel.toDashboardPhase(): DashboardPhase {
     val analysis = optimizationAnalysis
     return when {
         analysis.isScanning -> DashboardPhase.ANALYZING
-        analysis.allOptimized -> DashboardPhase.ALL_OPTIMIZED
+        // Also when the only apps left are rarely used ones, which are skipped on purpose.
+        analysis.hasScanned && analysis.appsNeedingOptimization == 0 -> DashboardPhase.ALL_OPTIMIZED
         nothingWasToDo && analysis.appsNeedingOptimization == 0 -> DashboardPhase.ALL_OPTIMIZED
         analysis.hasScanned -> DashboardPhase.READY
         else -> DashboardPhase.NOT_ANALYZED

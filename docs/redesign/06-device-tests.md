@@ -49,3 +49,10 @@ Sul telefono vero: Samsung → Schermo › Zoom schermo al massimo e Dimensione 
 ## Esiti
 | Data | Dispositivo | Android | Sezioni | Esito |
 |---|---|---|---|---|
+| 2026-12-25 | Emulatore, 1080×2400 | API 37 | A (anteprime con dati di esempio) | ✅ zoom 540 dpi con testo 1,3; testo 2,0; orizzontale 1920×1080; tablet 1600×2560; italiano; chiaro e scuro |
+| 2026-12-25 | Emulatore, 1080×2400 | API 37 | B, solo passo Install nell'app vera | ✅ nessun arresto anomalo |
+
+**Mai provati finora**: resto di B, C, D, E e lo schermo diviso. Servono Shizuku attivo e telefoni reali.
+
+Per rivedere uno stato senza Shizuku (build debug):
+`adb shell am start -S -n com.tony.appbooster/androidx.compose.ui.tooling.PreviewActivity --es composable com.tony.appbooster.presentation.screen.dashboard.DashBoardScreenKt.RunningPreview`

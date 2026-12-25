@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningFold
@@ -82,6 +81,7 @@ class MainViewModel @Inject constructor(
     /** True from the tap on start until the run is really under way, or has failed to start. */
     private val isStartingOptimization = MutableStateFlow(false)
     private var startJob: Job? = null
+    private var startAttempt = 0
 
     init {
         observeRepository()
@@ -190,8 +190,8 @@ class MainViewModel @Inject constructor(
                 isStartingOptimization
             ) { mode, running, starting -> mode.data.takeUnless { running || starting } }
                 .distinctUntilChanged()
-                .filterNotNull()
                 .collectLatest { mode ->
+                    if (mode == null) return@collectLatest
                     val analysis = observeOptimizationAnalysisUseCase().first()
                     val covered = analysis.mode == mode && (analysis.hasScanned || analysis.isScanning)
                     if (!covered) analyze(mode)
@@ -212,9 +212,21 @@ class MainViewModel @Inject constructor(
             MainUiEvent.OnDismissOptimizationResultClicked -> onDismissOptimizationResultRequested()
             MainUiEvent.OnAnalyzeAppsClicked -> triggerAnalysis()
             MainUiEvent.OnStopAnalysisClicked -> onStopAnalysisRequested()
+            MainUiEvent.OnScreenResumed -> refreshStaleAnalysis()
             is MainUiEvent.OnModeSelected -> save { setAppOptimizationTypeUseCase(event.type) }
             is MainUiEvent.OnPreferenceChanged -> save { setPreferenceUseCase(event.toggle, event.enabled) }
         }
+    }
+
+    /** Checks the apps again when the dashboard comes back with an old analysis. */
+    private fun refreshStaleAnalysis() {
+        val model = uiState.value.data ?: return
+        val scannedAt = model.optimizationAnalysis.lastScanTimeMs ?: return
+        val busy = model.optimizationProgress.isRunning || model.isStartingOptimization ||
+            model.optimizationAnalysis.isScanning
+        val showingResult = model.optimizationProgress.result != OptimizationResult.None
+        if (busy || showingResult || System.currentTimeMillis() - scannedAt < ANALYSIS_MAX_AGE_MS) return
+        triggerAnalysis()
     }
 
     private fun save(write: suspend () -> Resource<Unit>) {
@@ -260,52 +272,47 @@ class MainViewModel @Inject constructor(
             return
         }
 
+        cancelStart()
+        val attempt = startAttempt
         isStartingOptimization.value = true
         val previousRunId = uiState.value.data?.optimizationProgress?.runId
 
-        launchUiStateUpdate(
-            dataFetchBlock = {
-                startOptimizationUseCase(optimizationMode, forceOptimize).also { result ->
-                    if (result is Resource.Success) awaitRunStart(previousRunId)
-                    else isStartingOptimization.value = false
-                }
-            },
-            skipLoading = true,
-            processSuccess = { uiState.value.data ?: MainUiModel() },
-            updateUiAfterError = { uiError ->
-                isStartingOptimization.value = false
-                val domainError = uiError.type as? ResourceError
-                if (domainError != null) {
-                    showErrorSnackbar(domainError)
-                } else {
-                    emitEffect(MainUiEffect.ShowSnackbar(uiError.message))
-                }
-                uiState.value.data
-            }
-        )
-    }
-
-    /** Clears [isStartingOptimization] once the worker reports the new run, or gives up waiting. */
-    private fun awaitRunStart(previousRunId: Long?) {
-        startJob?.cancel()
         startJob = viewModelScope.launch(exceptionHandler) {
             try {
-                do {
-                    val started = withTimeoutOrNull(RUN_START_TIMEOUT_MS) {
-                        observeOptimizationProgressUseCase().first {
-                            it.runId != previousRunId && (it.isRunning || it.result != OptimizationResult.None)
-                        }
-                    }
-                    // The run may first need a full scan, which can take longer than the timeout.
-                } while (started == null && observeOptimizationAnalysisUseCase().first().isScanning)
+                // Let a scan already in progress finish: the run reuses its result.
+                observeOptimizationAnalysisUseCase().first { !it.isScanning }
+                when (val result = startOptimizationUseCase(optimizationMode, forceOptimize)) {
+                    is Resource.Success -> awaitRunStart(previousRunId)
+                    is Resource.Error -> showErrorSnackbar(result.data)
+                }
             } finally {
-                isStartingOptimization.value = false
+                // A newer attempt, or a stop, already owns the flag.
+                if (attempt == startAttempt) isStartingOptimization.value = false
             }
         }
     }
 
-    private fun onStopOptimizationRequested() {
+    /** Suspends until the worker reports the new run, or for as long as it is reasonable to wait. */
+    private suspend fun awaitRunStart(previousRunId: Long?) {
+        do {
+            val started = withTimeoutOrNull(RUN_START_TIMEOUT_MS) {
+                observeOptimizationProgressUseCase().first {
+                    it.runId != previousRunId && (it.isRunning || it.result != OptimizationResult.None)
+                }
+            }
+            // The run may first need a full scan, which can take longer than the timeout.
+        } while (started == null && observeOptimizationAnalysisUseCase().first().isScanning)
+    }
+
+    /** Abandons a run that has not started yet, at whatever point it is. */
+    private fun cancelStart() {
+        startAttempt++
         startJob?.cancel()
+        isStartingOptimization.value = false
+    }
+
+    private fun onStopOptimizationRequested() {
+        cancelStart()
         launchUiStateUpdate(
             dataFetchBlock = { stopOptimizationUseCase() },
             skipLoading = true,
@@ -328,5 +335,6 @@ class MainViewModel @Inject constructor(
 
     private companion object {
         const val RUN_START_TIMEOUT_MS = 20_000L
+        const val ANALYSIS_MAX_AGE_MS = 30 * 60_000L
     }
 }

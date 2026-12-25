@@ -417,4 +417,57 @@ class MainViewModelTest {
         assertEquals(false, vm.uiState.value.data?.preferences?.pauseWhenHot)
         coVerify(exactly = 1) { setPreferenceUseCase(PreferenceToggle.HEAT_REMINDER, false) }
     }
+
+    @Test
+    fun `stopping while still connecting never lets the run start`() = runTest {
+        var enqueued = false
+        coEvery { startOptimizationUseCase(any(), any()) } coAnswers {
+            kotlinx.coroutines.delay(10_000)
+            enqueued = true
+            Resource.Success(Unit)
+        }
+        coEvery { stopOptimizationUseCase() } returns Resource.Success(Unit)
+        val vm = createViewModel()
+        advanceUntilIdle()
+
+        vm.onEvent(MainUiEvent.OnStartOptimizationClicked)
+        advanceTimeBy(1_000)
+        vm.onEvent(MainUiEvent.OnStopOptimizationClicked)
+        advanceUntilIdle()
+
+        assertFalse(enqueued)
+        assertEquals(false, vm.uiState.value.data?.isStartingOptimization)
+    }
+
+    @Test
+    fun `a run waits for the scan in progress`() = runTest {
+        coEvery { startOptimizationUseCase(any(), any()) } returns Resource.Success(Unit)
+        analysisFlow.value = OptimizationAnalysis(isScanning = true, mode = AppOptimizationType.SPEED_PROFILE)
+        val vm = createViewModel()
+        runCurrent()
+        vm.onEvent(MainUiEvent.OnStartOptimizationClicked)
+        runCurrent()
+        coVerify(exactly = 0) { startOptimizationUseCase(any(), any()) }
+
+        analysisFlow.value = OptimizationAnalysis(lastScanTimeMs = 1L, mode = AppOptimizationType.SPEED_PROFILE)
+        runCurrent()
+        coVerify(exactly = 1) { startOptimizationUseCase(any(), any()) }
+    }
+
+    @Test
+    fun `coming back refreshes only an old analysis`() = runTest {
+        coEvery { startAnalysisUseCase(any()) } returns Resource.Success(Unit)
+        val vm = createViewModel()
+        analysisFlow.value = analysisFlow.value.copy(lastScanTimeMs = System.currentTimeMillis())
+        advanceUntilIdle()
+        vm.onEvent(MainUiEvent.OnScreenResumed)
+        advanceUntilIdle()
+        coVerify(exactly = 0) { startAnalysisUseCase(any()) }
+
+        analysisFlow.value = analysisFlow.value.copy(lastScanTimeMs = 1L)
+        advanceUntilIdle()
+        vm.onEvent(MainUiEvent.OnScreenResumed)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { startAnalysisUseCase(AppOptimizationType.SPEED_PROFILE) }
+    }
 }

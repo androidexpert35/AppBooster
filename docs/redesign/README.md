@@ -15,8 +15,8 @@ Punto di partenza per chiunque (persona o agente) riprenda il lavoro. **Leggi pr
 | 2 | Setup iniziale | [02-setup.md](02-setup.md) | 0 | T2 | ✅ |
 | 3 | Home, avviso calore, ottimizzazione, pausa, fine | [03-dashboard.md](03-dashboard.md) | 0, 1 | T2 | ✅ |
 | 4 | Impostazioni, registro attività, navigazione | [04-settings.md](04-settings.md) | 0, 1 | T2 | ✅ |
-| 5 | Review del diff finale | [05-review.md](05-review.md) | 2, 3, 4 | T1, una sola volta | ⬜ |
-| 6 | Test su dispositivo | [06-device-tests.md](06-device-tests.md) | 5 | T1 su emulatore, Antonio su telefoni reali | ⬜ |
+| 5 | Review del diff finale | [05-review.md](05-review.md) | 2, 3, 4 | T1, una sola volta | ✅ |
+| 6 | Test su dispositivo | [06-device-tests.md](06-device-tests.md) | 5 | T1 su emulatore, Antonio su telefoni reali | 🟨 |
 
 Stati: ⬜ da fare · 🟨 in corso · ✅ fatto. Chi chiude un blocco aggiorna la riga e le caselle nel suo file, **nello stesso commit**.
 

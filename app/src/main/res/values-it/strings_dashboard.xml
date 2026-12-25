@@ -36,6 +36,7 @@
 
     <string name="dash_unchecked_title">Controlliamo le tue app</string>
     <string name="dash_unchecked_body">Prima di lanciare, vediamo quali app ci guadagnano.</string>
+    <string name="dash_check_again">Controlla di nuovo</string>
     <string name="dash_check_apps">Controlla le app</string>
 
     <!-- Heat warning -->

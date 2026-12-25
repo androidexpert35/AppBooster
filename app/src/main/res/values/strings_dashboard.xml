@@ -36,6 +36,7 @@
 
     <string name="dash_unchecked_title">Let’s check your apps</string>
     <string name="dash_unchecked_body">See which apps would benefit before launching.</string>
+    <string name="dash_check_again">Check again</string>
     <string name="dash_check_apps">Check apps</string>
 
     <!-- Heat warning -->

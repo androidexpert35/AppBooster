@@ -77,6 +77,13 @@ interface AdbRepository {
     suspend fun cancelOptimization(): Resource<Unit>
 
     /**
+     * Reports that a requested run could not even begin, so the UI can say so.
+     *
+     * @param message Technical reason, kept in the log.
+     */
+    fun reportOptimizationNotStarted(message: String?)
+
+    /**
      * Executes the full optimization pipeline for all installed packages
      * using the specified optimization strategy.
      *

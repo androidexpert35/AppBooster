@@ -51,6 +51,11 @@ sealed interface MainUiEvent {
     data object OnAnalyzeAppsClicked : MainUiEvent
 
     /**
+     * The dashboard is visible again: an old analysis is refreshed, since apps may have changed.
+     */
+    data object OnScreenResumed : MainUiEvent
+
+    /**
      * Changes the optimization mode; the analysis is refreshed for it.
      *
      * @property type New mode.

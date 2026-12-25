@@ -99,7 +99,10 @@ class OptimizationWorker @AssistedInject constructor(
         try {
             when (ensureAdbConnectedUseCase()) {
                 is Resource.Success -> Unit
-                is Resource.Error -> return@coroutineScope Result.failure()
+                is Resource.Error -> {
+                    if (!isStopped) repository.reportOptimizationNotStarted("Shizuku is not responding.")
+                    return@coroutineScope Result.failure()
+                }
             }
 
             if (isStopped) {

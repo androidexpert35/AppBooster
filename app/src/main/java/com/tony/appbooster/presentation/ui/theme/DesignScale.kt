@@ -1,5 +1,8 @@
 package com.tony.appbooster.presentation.ui.theme
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -10,6 +13,9 @@ import androidx.compose.ui.unit.Density
 
 /** Width, in dp, the design was drawn for. */
 private const val DESIGN_WIDTH_DP = 390f
+
+/** Smallest reduction allowed: phones at their largest zoom are about 300 dp wide. */
+private const val MIN_FACTOR = 300f / DESIGN_WIDTH_DP
 
 /** Text enlargement treated as a manufacturer default and absorbed. */
 private const val ABSORBED_FONT_SCALE = 1.3f
@@ -29,10 +35,15 @@ private const val ABSORBED_FONT_SCALE = 1.3f
 fun DesignScale(content: @Composable () -> Unit) {
     val configuration = LocalConfiguration.current
     // Read from resources, not LocalDensity, so nesting this function never scales twice.
-    val systemDensity = LocalContext.current.resources.displayMetrics.density
+    val context = LocalContext.current
+    val systemDensity = context.resources.displayMetrics.density
     val density = remember(configuration, systemDensity) {
+        // The shortest side keeps the scale steady on rotation, but in split screen it may be the
+        // height of the window, which says nothing about how wide the layout is.
+        val widthDp = if (context.findActivity()?.isInMultiWindowMode == true) configuration.screenWidthDp
+        else configuration.smallestScreenWidthDp
         Density(
-            density = systemDensity * designDensityFactor(configuration.smallestScreenWidthDp),
+            density = systemDensity * designDensityFactor(widthDp),
             fontScale = designFontScale(configuration.fontScale)
         )
     }
@@ -42,11 +53,17 @@ fun DesignScale(content: @Composable () -> Unit) {
 /**
  * Factor applied to the system density.
  *
- * @param smallestWidthDp Shortest side of the window; it does not change on rotation.
- * @return 1 or less.
+ * @param widthDp Width available to the layout.
+ * @return Between [MIN_FACTOR], so text stays readable in tiny windows, and 1.
  */
-internal fun designDensityFactor(smallestWidthDp: Int): Float =
-    if (smallestWidthDp <= 0) 1f else (smallestWidthDp / DESIGN_WIDTH_DP).coerceAtMost(1f)
+internal fun designDensityFactor(widthDp: Int): Float =
+    if (widthDp <= 0) 1f else (widthDp / DESIGN_WIDTH_DP).coerceIn(MIN_FACTOR, 1f)
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
 
 /**
  * Text scale to use in place of the system one.

@@ -20,6 +20,11 @@ class DesignScaleTest {
     }
 
     @Test
+    fun `tiny windows never shrink beyond a readable size`() {
+        assertEquals(300f / 390f, designDensityFactor(200), 0.0001f)
+    }
+
+    @Test
     fun `manufacturer text enlargement is absorbed`() {
         listOf(1f, 1.15f, 1.3f).forEach { assertEquals(1f, designFontScale(it), 0f) }
     }

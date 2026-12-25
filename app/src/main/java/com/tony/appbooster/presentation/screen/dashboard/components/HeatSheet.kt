@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.dialog
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.tony.appbooster.R
 import com.tony.appbooster.presentation.ui.components.PrimaryButton
@@ -78,7 +79,7 @@ internal fun HeatSheet(
 ) {
     BackHandler(enabled = visible, onBack = onDismiss)
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
-        val slide by transition.animateDp(label = "sheet") { if (it == EnterExitState.Visible) 0.dp else 120.dp }
+        val slide = transition.animateDp(label = "sheet") { if (it == EnterExitState.Visible) 0.dp else 120.dp }
         val close = stringResource(R.string.dash_heat_close)
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             Box(
@@ -93,7 +94,7 @@ internal fun HeatSheet(
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(top = 24.dp)
-                    .offset(y = slide)
+                    .offset { IntOffset(0, slide.value.roundToPx()) }
                     .widthIn(max = 520.dp)
                     .fillMaxWidth()
                     .semantics {

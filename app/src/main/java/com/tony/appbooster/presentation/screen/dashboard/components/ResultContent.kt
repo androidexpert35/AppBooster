@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tony.appbooster.R
 import com.tony.appbooster.domain.model.common.OptimizationProgress
-import com.tony.appbooster.domain.model.common.OptimizationResult
 import com.tony.appbooster.presentation.screen.dashboard.DashboardPhase
 import com.tony.appbooster.presentation.ui.components.PrimaryButton
 import com.tony.appbooster.presentation.ui.components.QuietButton
@@ -51,10 +50,8 @@ internal fun ResultContent(phase: DashboardPhase, progress: OptimizationProgress
     PhaseBody(
         when (phase) {
             DashboardPhase.STOPPED -> stringResource(R.string.dash_stopped_body)
-            DashboardPhase.FAILED ->
-                (progress.result as? OptimizationResult.Failed)?.message?.takeIf { it.isNotBlank() }
-                    ?: stringResource(R.string.dash_failed_body)
-
+            // The technical reason is in English and goes to the activity log.
+            DashboardPhase.FAILED -> stringResource(R.string.dash_failed_body)
             else -> stringResource(R.string.dash_done_body)
         }
     )

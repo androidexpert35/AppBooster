@@ -27,7 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -91,7 +94,7 @@ fun ExpressiveScreen(
                     }
                 }
             } else {
-                val side by animateDpAsState(sceneSize, spring(0.75f, Spring.StiffnessMediumLow), label = "scene")
+                val side = animateDpAsState(sceneSize, spring(0.75f, Spring.StiffnessMediumLow), label = "scene")
                 Column(
                     Modifier
                         .fillMaxWidth()
@@ -102,7 +105,7 @@ fun ExpressiveScreen(
                 ) {
                     Column {
                         header()
-                        scene(Modifier.align(Alignment.CenterHorizontally).size(side.coerceAtLeast(0.dp)))
+                        scene(Modifier.align(Alignment.CenterHorizontally).squareOf(side))
                         content()
                     }
                     Column(Modifier.padding(top = 16.dp), content = actions)
@@ -110,6 +113,13 @@ fun ExpressiveScreen(
             }
         }
     }
+}
+
+/** Square whose side is read while measuring, so animating it does not recompose the screen. */
+private fun Modifier.squareOf(side: State<Dp>) = layout { measurable, constraints ->
+    val px = side.value.roundToPx().coerceIn(0, constraints.maxWidth)
+    val placeable = measurable.measure(Constraints.fixed(px, px))
+    layout(px, px) { placeable.place(0, 0) }
 }
 
 /**
