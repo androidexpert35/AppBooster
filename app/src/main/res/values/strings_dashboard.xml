@@ -83,7 +83,10 @@
         <item quantity="one">%1$d of %2$d app optimized</item>
         <item quantity="other">%1$d of %2$d apps optimized</item>
     </plurals>
-    <string name="dash_done_body">They now open from compiled code instead of being translated as they run.</string>
+    <plurals name="dash_done_body">
+        <item quantity="one">It now opens from compiled code instead of being translated as it runs.</item>
+        <item quantity="other">They now open from compiled code instead of being translated as they run.</item>
+    </plurals>
     <plurals name="dash_stopped_title">
         <item quantity="one">Stopped at %1$d of %2$d</item>
         <item quantity="other">Stopped at %1$d of %2$d</item>

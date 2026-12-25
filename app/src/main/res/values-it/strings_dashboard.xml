@@ -83,7 +83,10 @@
         <item quantity="one">%1$d app ottimizzata su %2$d</item>
         <item quantity="other">%1$d app ottimizzate su %2$d</item>
     </plurals>
-    <string name="dash_done_body">Ora si aprono dal codice già compilato, senza doverlo tradurre mentre le usi.</string>
+    <plurals name="dash_done_body">
+        <item quantity="one">Ora si apre dal codice già compilato, senza doverlo tradurre mentre la usi.</item>
+        <item quantity="other">Ora si aprono dal codice già compilato, senza doverlo tradurre mentre le usi.</item>
+    </plurals>
     <plurals name="dash_stopped_title">
         <item quantity="one">Fermata a %1$d di %2$d</item>
         <item quantity="other">Fermata a %1$d di %2$d</item>

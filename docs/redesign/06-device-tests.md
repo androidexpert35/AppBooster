@@ -52,7 +52,19 @@ Sul telefono vero: Samsung → Schermo › Zoom schermo al massimo e Dimensione 
 | 2026-12-25 | Emulatore, 1080×2400 | API 37 | A (anteprime con dati di esempio) | ✅ zoom 540 dpi con testo 1,3; testo 2,0; orizzontale 1920×1080; tablet 1600×2560; italiano; chiaro e scuro |
 | 2026-12-25 | Emulatore, 1080×2400 | API 37 | B, solo passo Install nell'app vera | ✅ nessun arresto anomalo |
 
-**Mai provati finora**: resto di B, C, D, E e lo schermo diviso. Servono Shizuku attivo e telefoni reali.
+| 2026-12-25 | Emulatore + Shizuku 13.6 | API 37 | B, C, D (app vera) | ✅ setup completo, corsa, stop, Continua, pausa per il caldo e ripresa, schermo spento per 4 minuti, notifica finale |
+
+**Mai provati finora**: telefoni reali (Samsung, Oppo, Xiaomi), schermo diviso, TalkBack.
+
+Trovati e corretti con la prova vera:
+- Shizuku 13.6 non crea più `start.sh`: il comando ora si ricava dall'app installata (`shizukuStartCommand`).
+- I pacchetti di sole risorse restavano "da fare" per sempre: ora sono esclusi (265 → 146 app sull'emulatore).
+- Un'app fatta in Profilo risultava già fatta anche in Completa.
+- Il pulsante diceva "Ferma dopo questa app", ma lo stop è immediato. L'app interrotta viene rifatta con Continua.
+
+Da osservare: la prima analisi subito dopo l'accensione del dispositivo ha contato 153 app e 9 da fare, la corsa 146 e 1. Non si è ripetuto.
+
+Simulare il caldo: `adb shell cmd thermalservice override-status 4` (pausa), `0` (ripresa), `reset` alla fine.
 
 Per rivedere uno stato senza Shizuku (build debug):
 `adb shell am start -S -n com.tony.appbooster/androidx.compose.ui.tooling.PreviewActivity --es composable com.tony.appbooster.presentation.screen.dashboard.DashBoardScreenKt.RunningPreview`

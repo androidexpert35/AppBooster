@@ -55,7 +55,7 @@ internal fun ResultContent(phase: DashboardPhase, progress: OptimizationProgress
             )
             // The technical reason is in English and goes to the activity log.
             DashboardPhase.FAILED -> stringResource(R.string.dash_failed_body)
-            else -> stringResource(R.string.dash_done_body)
+            else -> pluralStringResource(R.plurals.dash_done_body, optimized)
         }
     )
     if (failed > 0) {
